@@ -1,5 +1,5 @@
 <?php get_template_part( 'partials/components/service-notices' ); ?>
-<div class="opehuone-content-container">
+<div class="opehuone-content-container dynamic-front">
 	<?php get_template_part( 'partials/error-notifications' ); ?>
 	<div class="opehuone-grid">
 		<main>
