@@ -7,7 +7,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 15px;
-		padding: 10px 13px;
+		padding: 5px 13px;
 
 		.date-box-month,
 		.date-box-week {
@@ -20,7 +20,7 @@
 		}
 	}
 	.date-box-content {
-		padding: 13px;
+		padding: 5px 13px 13px 13px;
 
 		.date-box-grid {
 			display: grid;
@@ -134,9 +134,9 @@
 			}
 		}
 		.date-box-row {
-			margin-top: 10px;
+			margin-top: 5px;
 			border-top: 1px solid #b0b8bf;
-			padding-top: 10px;
+			padding-top: 5px;
 
 			.holiday-countdown {
 				display: flex;
