@@ -79,6 +79,39 @@
 
 // Styles for poikkeusilmoitukset options page
 .toplevel_page_poikkeusilmoitukset-asetukset {
+	.acf-field-message {
+		.acf-label {
+			font-size: 1.5rem;
+		}
+		p {
+			margin-top: 0;
+			margin-bottom: 1em;
+		}
+		ul {
+			margin-top: 0;
+			margin-bottom: 1em;
+			padding-left: 24px;
+			list-style-type: disc;
+		}
+		li {
+			margin-bottom: 0.8em;
+		}
+		.badge-ilmoitus {
+			color: #ffffff;
+			background-color: blue;
+			padding: 2px 4px;
+		}
+		.badge-huomio {
+			color: #000000;
+			background-color: yellow;
+			padding: 2px 4px;
+		}
+		.badge-varoitus {
+			color: #ffffff;
+			background-color: red;
+			padding: 2px 4px;
+		}
+	}
 	.acf-postbox {
 		.acf-field-repeater {
 			.acf-table {
