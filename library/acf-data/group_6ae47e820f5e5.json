@@ -4,7 +4,7 @@
     "fields": [
         {
             "key": "field_6af18936a3682",
-            "label": "Ohjeita ilmoitusten luontiin",
+            "label": "Ohje poikkeusilmoitusten luomiseen",
             "name": "",
             "aria-label": "",
             "type": "message",
@@ -16,7 +16,7 @@
                 "class": "",
                 "id": ""
             },
-            "message": "Täällä voit luoda yhden tai useita yhtä aikaan näytettäviä poikkeusilmoituksia Opehuoneen käyttäjille.  Ilmoitukset tulostetaan jokaiselle sivutyypille päänavigaation alle.\r\n\r\nIlmoitukselle voit valita tyypin seuraavista vaihtoehdoista: \r\n- \"Ilmoitus\" (sininen ilme, info -ikonilla)\r\n- \"Huomio\" (keltainen ilme, huutomerkki -ikonilla) tai \r\n- \"Varoitus\" (punainen ilme, varoituskolmio -ikonilla. Huom! Tätä ilmoitusta käyttäjät eivät voi sulkea näkyviltä!).\r\n\r\nVoit myös ajastaa ilmoituksen valitsemalla sille alku- ja\/tai loppuajankohdan tai kohdistaa ilmoituksen näyttääksesi sen tietyn koulutusasteen käyttäjille. Kun ajastetun ilmoituksen loppuajankohta saavutetaan --> poistuu ilmoitus näkyviltä sivuston puolella. Tästä hallintanäkymästä ilmoitukset eivät poistu automaattisesti!\r\n\r\nHuom! Jos ilmoituksen sisältöä muutetaan (otsikko, tekstit tai tyyppi) nousee ilmoitus uudestaan näkyville, vaikka käyttäjä olisi sen sulkenut. Jos siis haluat päivitetyn ilmoituksen kaikkien näkyville, voit kirjoittaa esimerkiksi \"aikaleiman\" tekstikenttään (esim. \"ilmoitusta päivitetty 9.11.2026\")",
+            "message": "<p>Voit luoda yhden tai useamman samaan aikaan näytettävän poikkeusilmoituksen Opehuoneeseen. Ilmoitukset tulostetaan jokaiselle sivutyypille päänavigaation alle.<\/p>\r\n  <p>Sinun tulee valita ilmoituksen tyyppi seuraavista vaihtoehdoista:<\/p>\r\n  <ul>\r\n    <li><span class=\"badge-ilmoitus\">Ilmoitus (sininen):<\/span> neutraali ilmoitus poikkeuksellisesta asiasta tai muutoksesta tai huomion kiinnitys ajankohtaiseen asiaan, joka edellyttää asiakkaalta toimenpiteitä. Käyttäjä voi sulkea ilmoituksen pois näkyvistä.<\/li>\r\n    <li><span class=\"badge-huomio\">Huomio (keltainen):<\/span> ilmoitus palveluhäiriöstä tai muusta asiakkaaseen (usein negatiivisesti) vaikuttavasta asiasta. Käyttäjä voi sulkea huomion pois näkyvistä.<\/li>\r\n    <li><span class=\"badge-varoitus\">Varoitus (punainen):<\/span> ilmoitus poikkeuksellisen kriittisestä tilanteesta, esimerkiksi keskeinen järjestelmä on kokonaan poissa käytöstä. Käytetään harvoin. Käyttäjä ei voi sulkea varoitusta pois näkyvistä.<\/li>\r\n  <\/ul>\r\n  <p>Voit myös ajastaa ilmoituksen valitsemalla sille alku- ja\/tai loppuajankohdan. Kun ajastetun ilmoituksen loppuajankohta saavutetaan, poistuu ilmoitus näkyviltä sivuston puolella. Tästä hallintanäkymästä ilmoitukset eivät poistu automaattisesti. <strong>Jos haluat poistaa ilmoituksen näkyvistä manuaalisesti, paina poista-nappia ilmoituksen oikealla puolella.<\/strong><\/p>\r\n  <p>Jos ilmoituksen sisältöä muutetaan (otsikko, tekstit tai tyyppi), nousee ilmoitus uudestaan näkyville, vaikka käyttäjä olisi sen sulkenut pois näkyvistä. Jos haluat päivitetyn ilmoituksen kaikkien näkyville, voit kirjoittaa tekstiin aikaleiman esimerkiksi: ”ilmoitusta päivitetty 9.11.2026”.<\/p>\r\n  <p>Voit kohdentaa ilmoituksia valitsemalla yhden tai useamman koulutusasteen. ”Kaikille yhteinen” ei tee mitään. <strong>Jos haluat kohdentaa ilmoituksen kaikille, älä valitse yhtään koulutusastetta<\/strong>, eli jätä kaikki ruksit laittamatta.<\/p>\r\n\r\n<a href=\"https:\/\/opehuone.edu.hel.fi\/opehuoneen-kehittaminen\/poikkeusilmoitusten-ohjeet\/\" target=\"_blank\">Lue lisää poikkeusilmoituksista.<\/a>",
             "new_lines": "wpautop",
             "esc_html": 0
         },
@@ -79,9 +79,9 @@
                         "id": ""
                     },
                     "choices": {
-                        "info": "Ilmoitus",
-                        "alert": "Huomio",
-                        "error": "Varoitus"
+                        "info": "Ilmoitus (käyttäjä voi sulkea)",
+                        "alert": "Huomio (käyttäjä voi sulkea)",
+                        "error": "Varoitus (käyttäjä ei voi sulkea)"
                     },
                     "default_value": "info",
                     "return_format": "value",
@@ -286,7 +286,7 @@
     "description": "",
     "show_in_rest": 0,
     "display_title": "",
-    "allow_ai_access": false,
+    "enable_acf_abilities": 1,
     "ai_description": "",
-    "modified": 1794308036
+    "modified": 1796210840
 }

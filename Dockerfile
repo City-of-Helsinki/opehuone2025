@@ -27,6 +27,7 @@ ARG WP_THEME_VERSION_OPEHUONE=""
 ARG WP_PLUGIN_VERSION_WP_CRONTROL=""
 ARG WP_PLUGIN_VERSION_FILEBIRD=""
 ARG WP_PLUGIN_VERSION_DUPLICATE_POST=""
+ARG WP_PLUGIN_VERSION_REDIRECTION=""
 
 RUN mkdir -m 777 /tmp/wflogs
 
@@ -69,4 +70,5 @@ RUN composer config repositories.opehuone vcs https://github.com/City-of-Helsink
     composer require wpackagist-plugin/wp-crontrol:$WP_PLUGIN_VERSION_WP_CRONTROL && \
     composer require wpackagist-plugin/filebird:$WP_PLUGIN_VERSION_FILEBIRD && \
     composer require wpackagist-plugin/duplicate-post:$WP_PLUGIN_VERSION_DUPLICATE_POST && \
+    composer require wpackagist-plugin/redirection:$WP_PLUGIN_VERSION_REDIRECTION && \
     rm -f /opt/app-root/src/.config/composer/auth.json
