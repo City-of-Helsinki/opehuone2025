@@ -11,14 +11,14 @@ $user_services  = new User_services();
         <div class="services-wrapper__login-message">
            <p>
                 <a href="javascript:void(0)" onclick="window.wpo365.pintraRedirect.toMsOnline()" class="login-link">
-                    <?php esc_html_e( 'Kirjaudu sisään', 'helsinki-universal' ); ?>
+                    <?php esc_html_e( 'Kirjaudu sisään Opehuoneeseen', 'helsinki-universal' ); ?>
                 </a>
-                <?php esc_html_e( ' Opehuoneeseen edu.hel.fi -tunnuksillasi nähdäksesi opetuksen sovellukset.', 'helsinki-universal' ); ?>
+                <?php esc_html_e( ' edu.hel.fi -tunnuksillasi nähdäksesi opetuksen sovellukset.', 'helsinki-universal' ); ?>
             </p>
             <ul>
                 <li>
-                    <?php esc_html_e( 'Oletko unohtanut edu.hel.fi -salasanasi?', 'helsinki-universal' ); ?>
-                    <a href="https://tunnukset.asti.hel.fi/" target="_blank"><?php esc_html_e( 'Käy vaihtamassa se Tunnukset-järjestelmässä.', 'helsinki-universal' ); ?></a>
+                    <?php esc_html_e( 'Oletko unohtanut edu.hel.fi -salasanasi? Käy vaihtamassa se ' , 'helsinki-universal' ); ?>
+                    <a href="https://tunnukset.asti.hel.fi/" target="_blank"><?php esc_html_e( 'Tunnukset-järjestelmässä.', 'helsinki-universal' ); ?></a>
                 </li>
                 <li>
                     <?php esc_html_e( 'Lue lisää', 'helsinki-universal' ); ?>
