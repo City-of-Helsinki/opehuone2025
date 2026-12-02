@@ -951,3 +951,32 @@ function ajax_load_concentration() {
 
 add_action( 'wp_ajax_load_concentration', __NAMESPACE__ . '\\ajax_load_concentration' );
 add_action( 'wp_ajax_nopriv_load_concentration', __NAMESPACE__ . '\\ajax_load_concentration' );
+
+/**
+ * Handler to save home pages sidebar box accordion states
+ */
+function opehuone_sidebar_box_accordion_states() {
+	check_ajax_referer( 'opehuone_nonce', 'nonce' );
+
+	$user_id = get_current_user_id();
+	$box_id  = isset( $_POST['box'] ) ? sanitize_key( wp_unslash( $_POST['box'] ) ) : '';
+	$open    = isset( $_POST['open'] ) && '1' === $_POST['open'];
+
+	if ( ! $user_id || ! $box_id ) {
+		wp_send_json_error( null, 400 );
+	}
+
+	$open_boxes = get_user_meta( $user_id, 'open_accordions', true );
+	$open_boxes = is_array( $open_boxes ) ? $open_boxes : [];
+
+	if ( $open ) {
+		$open_boxes[] = $box_id;
+	} else {
+		$open_boxes = array_diff( $open_boxes, [ $box_id ] );
+	}
+
+	update_user_meta( $user_id, 'open_accordions', array_values( array_unique( $open_boxes ) ) );
+
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_opehuone_sidebar_box_accordion_states', __NAMESPACE__ . '\\opehuone_sidebar_box_accordion_states' );

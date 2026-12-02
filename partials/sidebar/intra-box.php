@@ -3,7 +3,9 @@
 use Opehuone\Helpers;
 use function \Opehuone\Helpers\the_svg;
 
-$box_id = "intra-box";
+$box_id     = "intra-box";
+$open_boxes = is_user_logged_in() ? (array) get_user_meta( get_current_user_id(), 'open_accordions', true ) : array();
+$is_open    = in_array( $box_id, $open_boxes, true );
 
 $intrabox_title = get_field('intrabox_title','options');
 $intrabox_content = get_field('intrabox_content','options');
@@ -16,7 +18,14 @@ if( $intrabox_title || $intrabox_content ):
 <div class="sidebar-box sidebar-box--engel-medium intra-box">
 
 	<h3 class="sidebar-box__sub-title">
-		<button class="sidebar-box__accordion-button" id="<?php echo esc_attr( $box_id ); ?>-button" aria-expanded="false" aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+		<button 
+			class="sidebar-box__accordion-button<?php echo $is_open ? ' open' : ''; ?>"
+			type="button"
+			id="<?php echo esc_attr( $box_id ); ?>-button"
+			data-box-id="<?php echo esc_attr( $box_id ); ?>"
+			aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>"
+			aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+
 			<span class="sidebar-box__accordion-button-title">
 				<?php echo esc_html( $intrabox_title ); ?>
 			</span>
@@ -31,7 +40,7 @@ if( $intrabox_title || $intrabox_content ):
 		</button>
 	</h3>
 
-	<div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener" style="background-image: url(<?php echo esc_url($bgimage); ?>)">
+	<div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener"  style="display: <?php echo $is_open ? 'block' : 'none'; ?>; background-image: url(<?php echo esc_url( $bgimage ); ?>)">
 		<div class="sidebar-box__sub-content">
 			<?php echo $intrabox_content; ?>
 		</div>

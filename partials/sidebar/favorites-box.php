@@ -1,7 +1,9 @@
 <?php
 use function \Opehuone\Helpers\the_svg;
 
-$box_id = 'favorites-box';
+$box_id     = 'favorites-box';
+$open_boxes = is_user_logged_in() ? (array) get_user_meta( get_current_user_id(), 'open_accordions', true ) : array();
+$is_open    = in_array( $box_id, $open_boxes, true );
 ?>
 
 <div class="sidebar-box sidebar-box--tram-light">
@@ -14,7 +16,14 @@ $box_id = 'favorites-box';
 	<?php else : ?>
 
 		<h3 class="sidebar-box__sub-title">
-			<button class="sidebar-box__accordion-button" id="<?php echo esc_attr( $box_id ); ?>-button" aria-expanded="false" aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+			<button 
+				class="sidebar-box__accordion-button<?php echo $is_open ? ' open' : ''; ?>"
+				type="button"
+				id="<?php echo esc_attr( $box_id ); ?>-button"
+				data-box-id="<?php echo esc_attr( $box_id ); ?>"
+				aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>"
+				aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+
 				<span class="sidebar-box__accordion-button-title">
 					<?php esc_html_e( 'Omat tallennetut sisällöt', 'helsinki-universal' ); ?>
 				</span>
@@ -29,7 +38,7 @@ $box_id = 'favorites-box';
 			</button>
 		</h3>
 
-		<div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener">
+		<div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener" style="display: <?php echo $is_open ? 'block' : 'none'; ?>;">
 
 		<?php
 		$user_favs = get_user_meta( get_current_user_id(), 'opehuone_favs', true );

@@ -3,7 +3,9 @@ use Opehuone\Helpers;
 use Opehuone\User_settings;
 use function \Opehuone\Helpers\the_svg;
 
-$box_id = 'links-box';
+$box_id     = 'links-box';
+$open_boxes = is_user_logged_in() ? (array) get_user_meta( get_current_user_id(), 'open_accordions', true ) : array();
+$is_open    = in_array( $box_id, $open_boxes, true );
 
 $current_user = wp_get_current_user();
 $user_id      = $current_user->ID;
@@ -22,7 +24,14 @@ $all_links = \User_settings::get_sorted_links_for_user( $user_id );
         </div>
 	<?php else : ?>
 		<h3 class="sidebar-box__sub-title">
-			<button class="sidebar-box__accordion-button" id="<?php echo esc_attr( $box_id ); ?>-button" aria-expanded="false" aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+			<button 
+				class="sidebar-box__accordion-button<?php echo $is_open ? ' open' : ''; ?>"
+				type="button"
+				id="<?php echo esc_attr( $box_id ); ?>-button"
+				data-box-id="<?php echo esc_attr( $box_id ); ?>"
+				aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>"
+				aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+				
 				<span class="sidebar-box__accordion-button-title">
 					<?php esc_html_e( 'Omat pikalinkit', 'helsinki-universal' ); ?>
 				</span>
@@ -36,7 +45,7 @@ $all_links = \User_settings::get_sorted_links_for_user( $user_id );
 				</span>
 			</button>
 		</h3>
-		<div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener">
+		<div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener" style="display: <?php echo $is_open ? 'block' : 'none'; ?>;">
 			<ul class="side-links-list">
 				<?php foreach ( $all_links as $link ) : ?>
 					<li class="side-links-list__item">
