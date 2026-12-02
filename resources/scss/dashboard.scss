@@ -113,13 +113,13 @@
 								span {
 									font-weight: 500;
 								}
-								&[title="Ilmoitus"] {
+								&[title="Ilmoitus (käyttäjä voi sulkea)"] {
 									background-color: #e5eff8;
 								}
-								&[title="Huomio"] {
+								&[title="Huomio (käyttäjä voi sulkea)"] {
 									background-color: #fff4b4;
 								}
-								&[title="Varoitus"] {
+								&[title="Varoitus (käyttäjä ei voi sulkea)"] {
 									background-color: #f6e2e6;
 								}
 							}

@@ -117,11 +117,25 @@
 				top: 1rem;
 				right: 1rem;
 				background-color: transparent;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				font-size: 1rem;
+				font-weight: 600;
 				border: none;
 				cursor: pointer;
 
 				@include hover-focus {
 					text-decoration: underline;
+				}
+
+				svg {
+					width: 24px;
+					height: 24px;
+
+					path {
+						fill: var(--color-error);
+					}
 				}
 			}
 		}
