@@ -1,11 +1,36 @@
+<?php
+use function \Opehuone\Helpers\the_svg;
+
+$box_id = 'favorites-box';
+?>
+
 <div class="sidebar-box sidebar-box--tram-light">
-	<h3 class="sidebar-box__sub-title"><?php esc_html_e( 'Omat tallennetut sisällöt', 'helsinki-universal' ); ?></h3>
 
 	<?php if ( ! is_user_logged_in() ) : ?>
         <div class="sidebar-box__login-message">
+			<h3 class="sidebar-box__sub-title"><?php esc_html_e( 'Omat tallennetut sisällöt', 'helsinki-universal' ); ?></h3>
 			<p><?php esc_html_e( 'Kirjaudu sisään tallentaaksesi Opehuoneen sisältöjä suosikkeihisi sekä nähdäksesi tallentamasi sisällöt.', 'helsinki-universal' ); ?></p>
         </div>
 	<?php else : ?>
+
+		<h3 class="sidebar-box__sub-title">
+			<button class="sidebar-box__accordion-button" id="<?php echo esc_attr( $box_id ); ?>-button" aria-expanded="false" aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+				<span class="sidebar-box__accordion-button-title">
+					<?php esc_html_e( 'Omat tallennetut sisällöt', 'helsinki-universal' ); ?>
+				</span>
+
+				<span class="sidebar-box__accordion-button__chevron-down-svg">
+					<?php the_svg('icons/angle-down') ?>
+				</span>
+				
+				<span class="sidebar-box__accordion-button__chevron-up-svg">
+					<?php the_svg('icons/angle-up') ?>
+				</span>
+			</button>
+		</h3>
+
+		<div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener">
+
 		<?php
 		$user_favs = get_user_meta( get_current_user_id(), 'opehuone_favs', true );
 
@@ -64,5 +89,6 @@
 			<?php
 		}
 		?>
+		</div>
 	<?php endif; ?>
 </div>
