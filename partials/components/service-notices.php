@@ -97,8 +97,9 @@ $user_cornerlabels_to_int = array_map( 'absint', $user_cornerlabels );
                 
                 <?php if ( $type !== 'error' ) : ?>
                     <button class="service-notice__close" type="button">
-                        <span class="screen-reader-text"><?php echo esc_html( $title ) . ' - '; esc_html_e( 'Sulje ilmoitus', 'helsinki-universal' ); ?></span>
-                        <?php Helpers\the_svg( 'icons/cross' ); ?>
+                        <span class="screen-reader-text"><?php echo esc_html( $title ) . ' - '; esc_html_e( 'Poista ilmoitus', 'helsinki-universal' ); ?></span>
+                        <span class="button-text"><?php echo esc_html_e( 'Poista', 'helsinki-universal' ); ?></span>
+                        <?php Helpers\the_svg( 'icons/cross-circle-fill' ); ?>
                     </button>
                 <?php endif; ?>
                 
