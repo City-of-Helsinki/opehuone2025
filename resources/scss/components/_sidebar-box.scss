@@ -11,6 +11,7 @@
 	}
 	&__sub-title {
 		margin-bottom: 0;
+		font-size: var(--opehuone--font-size--large);
 	}
 	&__accordion-button {
 		display: flex;
@@ -86,6 +87,14 @@
 
 	&.sidebar-box--tram-light {
 		background-color: var(--color-tram-light);
+	}
+
+	&__login-message {
+		padding: var(--opehuone--spacing--x-small);
+
+		p:last-child {
+			margin-bottom: 0;
+		}
 	}
 
 	&__placeholder-text {
