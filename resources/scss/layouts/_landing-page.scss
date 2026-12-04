@@ -140,9 +140,17 @@
 
 	.opehuone-content-container {
 		h2 {
-			font-size: 2rem;
-			margin-top: var(--spacing-xs);
-			margin-bottom: var(--spacing-l);
+			font-size: 1.5rem;
+			font-weight: 500;
+			margin-top: 0;
+			margin-bottom: var(--opehuone--spacing--x-small);
+			line-height: 1.5;
+		}
+
+		.front-page-news-wrapper {
+			background-color: var(--color-silver-medium-light);
+			padding: var(--opehuone--spacing--x-small);
+			margin-top: var(--home-spacing);
 		}
 	}
 

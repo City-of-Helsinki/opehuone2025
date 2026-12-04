@@ -1,5 +1,5 @@
 <?php get_template_part( 'partials/components/service-notices' ); ?>
-<div class="opehuone-content-container">
+<div class="opehuone-content-container dynamic-front">
 	<?php get_template_part( 'partials/error-notifications' ); ?>
 	<div class="opehuone-grid">
 		<main>
@@ -13,11 +13,11 @@
 		</main>
 		<aside class="sidebar-boxes">
 			<?php
-			get_template_part( 'partials/sidebar/intra-box' );
-			get_template_part( 'partials/sidebar/school-info-box' );
 			get_template_part( 'partials/sidebar/date-box' );
+			get_template_part( 'partials/sidebar/intra-box' );
 			get_template_part( 'partials/sidebar/links-box' );
 			get_template_part( 'partials/sidebar/favorites-box' );
+			get_template_part( 'partials/sidebar/school-info-box' );
 
             // Concentration related components
             get_template_part( 'partials/sidebar/break-corner-box' );

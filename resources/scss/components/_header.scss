@@ -1,4 +1,6 @@
 #masthead {
+	--header-content-height: 64px;
+
 	.header__content {
 		grid-template-areas: ". logo . .  search profile toggle . " "menu menu menu menu menu menu menu menu";
 		grid-template-columns:
@@ -7,6 +9,10 @@
 		max-width: 1920px;
 		margin-left: auto;
 		margin-right: auto;
+
+		.navigation__logo img {
+			max-height: 48px;
+		}
 
 		.navigation__logo .home-link {
 			outline-offset: -3px;

@@ -6,6 +6,10 @@
 	padding-top: var(--spacing-layout-xs);
 	margin-left: auto;
 	margin-right: auto;
+
+	&.dynamic-front {
+		padding-top: var(--home-spacing);
+	}
 }
 
 // Adjust hds-container to 1410px
