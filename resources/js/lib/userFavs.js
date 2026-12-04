@@ -19,40 +19,39 @@ const buttonAriaPin = 'Lisää sivu kirjanmerkkeihin';
 const getUserFavsElements = () => ({
 	editFavsButton: document.querySelector('.edit-favs-button'),
 	userFavsBox: document.querySelector('.user-favs-box'),
+	userFavsContent: document.querySelector('.user-favs-content'),
 	userFavList: document.querySelector('.user-favs-list'),
-	showAllFavsButton: document.querySelector('.show-all-favs'),
 });
 
 const replaceFavoritesBox = (markup) => {
 	if (!markup) return;
 
-	const { userFavsBox } = getUserFavsElements();
+	const { userFavsBox, userFavsContent } = getUserFavsElements();
 	const isModificationOngoing = userFavsBox?.classList.contains(
 		'user-favs-box__modification-ongoing'
 	);
 
 	destroySortable();
-	if (!userFavsBox) return;
+	if (!userFavsBox || !userFavsContent) return;
 
-	userFavsBox.outerHTML = markup;
+	userFavsContent.innerHTML = markup;
 
 	if (!isModificationOngoing) return;
 
-	const {
-		userFavsBox: nextUserFavsBox,
-		editFavsButton,
-		userFavList,
-	} = getUserFavsElements();
+	const { editFavsButton, userFavList } = getUserFavsElements();
 
-	nextUserFavsBox?.classList.add('user-favs-box__modification-ongoing');
-	const editFavsButtonText = editFavsButton?.querySelector('span');
+	// Last favorite removed -> no more items to edit
+	if (!editFavsButton || !userFavList) {
+		userFavsBox.classList.remove('user-favs-box__modification-ongoing');
+		return;
+	}
+
+	const editFavsButtonText = editFavsButton.querySelector('span');
 	if (editFavsButtonText) {
-		editFavsButtonText.textContent = 'Poistu muokkaustilasta';
+		editFavsButtonText.textContent = 'Tallenna muutokset';
 	}
 
-	if (userFavList) {
-		initSortable();
-	}
+	initSortable();
 };
 
 const setPinButtonState = (pinButton, addFavorite) => {
@@ -202,34 +201,9 @@ const destroySortable = () => {
 	userFavList?.classList.remove('user-favs-list--dragging');
 };
 
-// Toggle show all favorites button
-const toggleShowAllFavs = () => {
-	document.addEventListener('click', (event) => {
-		const { showAllFavsButton, userFavList } = getUserFavsElements();
-		if (!showAllFavsButton || !userFavList) return;
-		if (!event.target.closest('.show-all-favs')) return;
-
-		userFavList.classList.toggle('user-favs-list--show-all');
-		showAllFavsButton.setAttribute(
-			'aria-expanded',
-			userFavList.classList.contains('user-favs-list--show-all')
-		);
-		showAllFavsButton.setAttribute(
-			'aria-label',
-			userFavList.classList.contains('user-favs-list--show-all')
-				? 'Piilota kaikki tallennetut sisällöt'
-				: 'Näytä kaikki tallennetut sisällöt'
-		);
-		showAllFavsButton.querySelector('span').textContent =
-			userFavList.classList.contains('user-favs-list--show-all')
-				? 'Piilota kaikki tallennetut sisällöt'
-				: 'Näytä kaikki tallennetut sisällöt';
-	});
-};
-
 // Toggle edit mode
 const toggleFavsModify = () => {
-	const toggleText = 'Poistu muokkaustilasta';
+	const toggleText = 'Tallenna muutokset';
 
 	document.addEventListener('click', (event) => {
 		const clickedEditButton = event.target.closest('.edit-favs-button');
@@ -293,6 +267,5 @@ const toggleFavsModify = () => {
 export const userFavs = () => {
 	addToFavs();
 	removeFromFavs();
-	toggleShowAllFavs();
 	toggleFavsModify();
 };

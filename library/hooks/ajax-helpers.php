@@ -66,7 +66,7 @@ add_action( 'wp_ajax_update_users_oppiaste_settings', __NAMESPACE__ . '\\ajax_up
 
 function get_user_favorites_box_markup() {
 	ob_start();
-	get_template_part( 'partials/sidebar/favorites-box' );
+	get_template_part( 'partials/sidebar/user-favs-content' );
 	return ob_get_clean();
 }
 

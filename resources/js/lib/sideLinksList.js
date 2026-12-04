@@ -151,7 +151,7 @@ const addNewCustomLink = () => {
 const toggleModifyVisibility = () => {
 	if (!mainModifyButton || !sideLinksBox || !modifyButtonText) return;
 	const originalText = modifyButtonText.textContent;
-	const toggleText = 'Poistu muokkaustilasta';
+	const toggleText = 'Tallenna muutokset';
 
 	mainModifyButton.addEventListener('click', () => {
 		sideLinksBox.classList.toggle(
