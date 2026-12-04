@@ -48,7 +48,7 @@ const replaceFavoritesBox = (markup) => {
 
 	const editFavsButtonText = editFavsButton.querySelector('span');
 	if (editFavsButtonText) {
-		editFavsButtonText.textContent = 'Tallenna muutokset';
+		editFavsButtonText.textContent = 'Poistu muokkaustilasta';
 	}
 
 	initSortable();
@@ -173,6 +173,33 @@ const removeFromFavs = () => {
 	});
 };
 
+const saveFavsOrder = () => {
+	const { userFavList } = getUserFavsElements();
+	if (!userFavList) return;
+
+	const newOrder = Array.from(userFavList.children).map(
+		(item) => item.dataset.id
+	);
+
+	fetch(T.ajaxUrl, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+		body: new URLSearchParams({
+			action: 'favs_update_order',
+			userId: T.userId,
+			newOrder: JSON.stringify(newOrder),
+			nonce: T.opehuoneNonce,
+		}),
+	})
+		.then((response) => {
+			if (!response.ok) {
+				throw new Error(`HTTP error! Status: ${response.status}`);
+			}
+			return response.json();
+		})
+		.catch((error) => console.error('AJAX Error:', error));
+};
+
 // Initialize Sortable for user favorites list
 const initSortable = () => {
 	const { userFavList } = getUserFavsElements();
@@ -184,8 +211,13 @@ const initSortable = () => {
 		onStart: () => {
 			userFavList.classList.add('user-favs-list--dragging');
 		},
-		onEnd: () => {
+		onEnd: (evt) => {
 			userFavList.classList.remove('user-favs-list--dragging');
+
+			// Save only if the order actually changed
+			if (evt.oldIndex !== evt.newIndex) {
+				saveFavsOrder();
+			}
 		},
 	});
 };
@@ -203,7 +235,8 @@ const destroySortable = () => {
 
 // Toggle edit mode
 const toggleFavsModify = () => {
-	const toggleText = 'Tallenna muutokset';
+	const originalText = 'Muokkaa';
+	const toggleText = 'Poistu muokkaustilasta';
 
 	document.addEventListener('click', (event) => {
 		const clickedEditButton = event.target.closest('.edit-favs-button');
@@ -213,54 +246,20 @@ const toggleFavsModify = () => {
 		const editFavsButtonText = clickedEditButton.querySelector('span');
 		if (!userFavsBox || !userFavList || !editFavsButtonText) return;
 
-		const originalText = 'Muokkaa';
-
 		userFavsBox.classList.toggle('user-favs-box__modification-ongoing');
 		const isModificationOngoing = userFavsBox.classList.contains(
 			'user-favs-box__modification-ongoing'
 		);
 
-		// Check if the user is in edit mode and init or destroy Sortable
 		if (isModificationOngoing) {
 			initSortable();
 		} else {
 			destroySortable();
-
-			// Send new favs list when exiting edit mode
-			const newOrder = Array.from(userFavList.children).map(
-				(item) => item.dataset.id
-			);
-
-			fetch(T.ajaxUrl, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/x-www-form-urlencoded',
-				},
-				body: new URLSearchParams({
-					action: 'favs_update_order',
-					userId: T.userId,
-					newOrder: JSON.stringify(newOrder),
-					nonce: T.opehuoneNonce,
-				}),
-			})
-				.then((response) => {
-					if (!response.ok) {
-						throw new Error(
-							`HTTP error! Status: ${response.status}`
-						);
-					}
-					return response.json();
-				})
-				.then((data) => {
-					console.log('Favorites reordered successfully:', data);
-				})
-				.catch((error) => console.error('AJAX Error:', error));
 		}
 
-		editFavsButtonText.textContent =
-			editFavsButtonText.textContent === originalText
-				? toggleText
-				: originalText;
+		editFavsButtonText.textContent = isModificationOngoing
+			? toggleText
+			: originalText;
 	});
 };
 
