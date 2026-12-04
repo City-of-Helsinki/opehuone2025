@@ -10,8 +10,8 @@
 		display: flex;
 		flex-direction: row;
 		flex-wrap: wrap;
-		gap: var(--opehuone--spacing--small);
-		margin-bottom: var(--opehuone--spacing--small);
+		gap: 20px;
+		margin-bottom: var(--opehuone--spacing--x-small);
 	}
 }
 
@@ -23,9 +23,9 @@
 	font-weight: 400;
 
 	&:has(input:disabled) {
-		color: #B3B3B3;
+		color: #b3b3b3;
 		input {
-			border-color: #B3B3B3;
+			border-color: #b3b3b3;
 		}
 	}
 }

@@ -16,6 +16,8 @@ import { ownServices } from '../lib/ownServices';
 import { findkitUI } from '../lib/findkit';
 import { archiveFiltering } from '../lib/archiveFiltering'; // This is not used, but must be imported to work
 import { breakCornerBoxFunctions } from '../lib/breakCornerBox';
+import { serviceNotice } from '../lib/serviceNotices';
+import { sidebarBoxes } from '../lib/sidebarBoxes';
 
 function toggleAria($element, attribute) {
 	const isHidden = $element.attr(attribute) === 'true';
@@ -66,6 +68,10 @@ export default {
 			concentrationFunctions();
 			// Break corner box functions
 			breakCornerBoxFunctions();
+			// Service notice
+			serviceNotice();
+			// Sidebar boxes (accordion opener)
+			sidebarBoxes();
 
 			jQuery('.dock-toggler').on('click', (e) => {
 				e.preventDefault();
