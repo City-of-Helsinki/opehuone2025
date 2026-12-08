@@ -1,6 +1,6 @@
 .b-posts-row {
 	display: grid;
-    gap: var(--opehuone--spacing--large) var(--opehuone--spacing--small);
+	gap: var(--opehuone--spacing--small);
 	grid-template-columns: auto;
 
 	@include media-breakpoint-up(sm) {
@@ -17,6 +17,8 @@
 
 	&__button-wrapper {
 		margin-top: var(--opehuone--spacing--small);
+		margin-bottom: var(--opehuone--spacing--x-small);
+		text-align: center;
 	}
 
 	&__more-btn {
@@ -36,6 +38,7 @@
 
 .b-post {
 	position: relative;
+	background-color: #fff;
 
 	&__figure {
 		position: relative;
@@ -50,52 +53,54 @@
 		vertical-align: bottom;
 	}
 
-    &__custom-thumbnail {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+	&__custom-thumbnail {
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 
-      svg {
-        width: 60%;
-        height: auto;
-      }
+		svg {
+			width: 60%;
+			height: auto;
+		}
 
-      &-tram, &-coat-of-arms, &-metro {
-        svg {
-          fill: white;
-        }
-      }
+		&-tram,
+		&-coat-of-arms,
+		&-metro {
+			svg {
+				fill: white;
+			}
+		}
 
-      &-tram {
-        background-color: var(--color-tram);
-      }
+		&-tram {
+			background-color: var(--color-tram);
+		}
 
-      &-coat-of-arms {
-        background-color: var(--color-coat-of-arms);
-      }
+		&-coat-of-arms {
+			background-color: var(--color-coat-of-arms);
+		}
 
-      &-suomenlinna {
-        background-color: var(--color-suomenlinna-dark);
-      }
+		&-suomenlinna {
+			background-color: var(--color-suomenlinna-dark);
+		}
 
-      &-copper {
-        background-color: var(--color-copper);
-      }
+		&-copper {
+			background-color: var(--color-copper);
+		}
 
-      &-summer {
-        background-color: var(--color-summer);
-      }
+		&-summer {
+			background-color: var(--color-summer);
+		}
 
-      &-engel {
-        background-color: var(--color-engel);
-      }
+		&-engel {
+			background-color: var(--color-engel);
+		}
 
-      &-metro {
-        background-color: var(--color-metro);
-      }
-    }
+		&-metro {
+			background-color: var(--color-metro);
+		}
+	}
 
 	&__date {
 		display: block;
@@ -103,6 +108,7 @@
 		line-height: 1;
 		margin-bottom: var(--opehuone--spacing--x-small);
 		margin-top: rem(4px);
+		padding: 0 10px;
 	}
 
 	&__title {
@@ -112,6 +118,7 @@
 		line-height: calc(20 / 16);
 		margin-bottom: var(--opehuone--spacing--x-small);
 		text-decoration: none;
+		padding: 0 10px;
 
 		@include hover-focus {
 			text-decoration: underline;
@@ -133,6 +140,11 @@
 		font-weight: 400;
 		line-height: calc(20 / 14);
 		margin-bottom: var(--opehuone--spacing--x-small);
+		padding: 0 10px;
+	}
+
+	.post-tags {
+		padding: 0 10px 10px 10px;
 	}
 
 	&__categories {

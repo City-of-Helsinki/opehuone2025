@@ -111,41 +111,6 @@ $theme_image = get_field('profile_hero_image', 'options');
                     </div>
                 </div>
             </div>
-            <div class="user-settings-page__favorites-wrapper">
-                <div class="user-settings-page__favorites-wrapper-info">
-                    <h2 class="user-settings-page__secondary-title">
-                        <?php esc_html_e( 'Omat tallennetut sisällöt', 'helsinki-universal' ); ?>
-                    </h2>
-                    <p>
-                        <?php esc_html_e( 'Alla näet tallentamasi Opehuoneen suosikkisisällöt.', 'helsinki-universal' ); ?>
-                    <br/>
-                        <?php esc_html_e( 'Voit tallentaa suosikeiksi uutisia ja Opehuoneen sisältösivuja. Löydät tallenna-napin jokaisen sisältösivun otsikon alta.', 'helsinki-universal' ); ?>
-                    </p>
-                </div>
-                <hr role="separator" aria-label="End of instructions">
-				<ul class="user-favs-list user-favs-list--grid">
-					<?php
-					// Loop through favs
-					foreach ( $user_favs as $fav_post_id ) {
-						$category_name = esc_html__( 'Sivut', 'helsinki-universal' );
-
-						if ( get_post_type( $fav_post_id ) === 'post' ) {
-							$category_name = esc_html__( 'Uutiset', 'helsinki-universal' );
-						}
-						?>
-						<li class="user-favs-list__item">
-							<a href="<?php echo esc_url( get_permalink( $fav_post_id ) ); ?>" class="user-favs-list__link">
-						<span
-							class="user-favs-list__link-category"><?php echo esc_html( $category_name ); ?></span>
-								<span
-									class="user-favs-list__link-title"><?php echo esc_html( get_the_title( $fav_post_id ) ); ?></span>
-							</a>
-						</li>
-						<?php
-					}
-					?>
-				</ul>
-			</div>
 		</div>
 	</div>
 </article>

@@ -1,11 +1,65 @@
 .sidebar-boxes {
 	display: flex;
 	flex-direction: column;
-	gap: var(--opehuone--spacing--normal);
+	gap: var(--home-spacing);
 }
 
 .sidebar-box {
-	padding: rem(27px 20px);
+	.sidebar-box-opener {
+		padding: var(--opehuone--spacing--x-small);
+		//display: none;
+	}
+	&__sub-title {
+		margin-bottom: 0;
+		font-size: var(--opehuone--font-size--large);
+	}
+	&__accordion-button {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		width: 100%;
+		background: transparent;
+		border: none;
+		padding: 16px;
+
+		&__chevron-down-svg,
+		&__chevron-up-svg {
+			display: flex;
+			align-items: center;
+		}
+		&__chevron-down-svg,
+		&__chevron-up-svg {
+			width: 24px;
+			height: 24px;
+		}
+
+		&__chevron-down-svg,
+		&__chevron-up-svg {
+			width: 24px;
+			height: 24px;
+		}
+		/* Hide the up chevron by default */
+		&__chevron-up-svg {
+			display: none;
+		}
+		/* When button has 'open', hide down chevron and show up chevron */
+		/* When button has 'open', hide down chevron and show up chevron */
+		&.open {
+			.sidebar-box__accordion-button__chevron-down-svg {
+				display: none;
+			}
+			.sidebar-box__accordion-button__chevron-up-svg {
+				display: flex;
+			}
+		}
+
+		.sidebar-box__accordion-button-title {
+			margin-top: 0;
+			font-size: var(--opehuone--font-size--large);
+			font-weight: 500;
+			line-height: 1;
+		}
+	}
 
 	&.sidebar-box--suomenlinna-light {
 		background-color: var(--color-suomenlinna-medium-light);
@@ -35,14 +89,11 @@
 		background-color: var(--color-tram-light);
 	}
 
-	&__sub-title {
-		margin-top: 0;
-		margin-bottom: var(--opehuone--spacing--small);
-		font-size: var(--opehuone--font-size--large);
-		font-weight: 500;
+	&__login-message {
+		padding: var(--opehuone--spacing--x-small);
 
-		&.sidebar-box__sub-title--margin-top {
-			margin-top: var(--opehuone--spacing--small);
+		p:last-child {
+			margin-bottom: 0;
 		}
 	}
 
@@ -151,11 +202,11 @@
 		}
 	}
 	&.intra-box {
-		padding: 20px;
-		background-position: top 0.5rem right -0.5rem;
-		background-repeat: no-repeat;
-		background-size: 40%;
-
+		.sidebar-box-opener {
+			background-position: top 0.5rem right -0.5rem;
+			background-repeat: no-repeat;
+			background-size: 40%;
+		}
 		.sidebar-box__sub-title {
 			margin-bottom: 0;
 		}
