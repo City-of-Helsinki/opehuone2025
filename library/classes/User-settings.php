@@ -132,8 +132,14 @@ class User_settings {
 		return $items;
 	}
 
-	// Get all links for user (default and custom added), sorted alphabetically. Used by the links-box template partial.
-    public static function get_sorted_links_for_user( $user_id ) {
+	/**
+	 * Get links for user, sorted alphabetically. Used by the links-box template partial.
+	 *
+	 * @param int    $user_id User ID.
+	 * @param string $type    Which links to return: 'all' (default), 'default' or 'custom'.
+	 * @return array[]
+	 */
+	public static function get_sorted_links_for_user( $user_id, $type = 'all' ) {
 		$own_links = self::get_user_own_links( $user_id );
 
 		// Fallback to empty set if no data
@@ -144,72 +150,80 @@ class User_settings {
 			);
 		}
 
-		// Get pre-selected default term based on oppiaste-checker value or fallback to ACF options
-		$user_term_ids = (array) ( Oppiaste_checker::get_oppiaste_options_term_value() ?: array() );
-		$user_term_ids = array_values( array_filter( array_map( 'intval', $user_term_ids ) ) );
-
-		// ACF options ONLY if user has no terms
-		$default_term_ids = array();
-		if ( empty( $user_term_ids ) ) {
-			$raw = get_field( 'oppiaste_term_default', 'option' );
-			$raw = is_array( $raw ) ? $raw : ( $raw ? array( $raw ) : array() );
-			foreach ( $raw as $t ) {
-				$default_term_ids[] = ( $t instanceof \WP_Term ) ? (int) $t->term_id : (int) $t;
-			}
-			$default_term_ids = array_values( array_filter( $default_term_ids ) );
-		}
-
-		$link_terms = ! empty( $user_term_ids ) ? $user_term_ids : $default_term_ids;
+		$include_default = in_array( $type, array( 'all', 'default' ), true );
+		$include_custom  = in_array( $type, array( 'all', 'custom' ), true );
 
 		$all_links = array();
 
-		// Default query
-		if ( ! empty( $link_terms ) ) {
-			$args = array(
-				'post_type'      => 'links',
-				'posts_per_page' => -1,
-				'tax_query'      => array(
-					array(
-						'taxonomy'         => 'cornerlabels',
-						'field'            => 'term_id',
-						'terms'            => $link_terms,
-						'operator'         => 'IN',
-						'include_children' => false,
-					),
-				),
-			);
+		// Default links
+		if ( $include_default ) {
+			// Get pre-selected default term based on oppiaste-checker value or fallback to ACF options
+			$user_term_ids = (array) ( Oppiaste_checker::get_oppiaste_options_term_value() ?: array() );
+			$user_term_ids = array_values( array_filter( array_map( 'intval', $user_term_ids ) ) );
 
-			$query = new \WP_Query( $args );
-
-			if ( $query->have_posts() ) {
-				while ( $query->have_posts() ) {
-					$query->the_post();
-					$link_array = get_field( 'link' );
-					$url        = $link_array['url']   ?? '';
-					$title      = $link_array['title'] ?? '';
-
-					// Skip if user has removed this default link
-					if ( in_array( $url, $own_links['removed_default_urls'], true ) ) {
-						continue;
-					}
-
-					$all_links[] = array(
-						'title' => $title,
-						'url'   => $url,
-						'type'  => 'default',
-					);
+			// ACF options ONLY if user has no terms
+			$default_term_ids = array();
+			if ( empty( $user_term_ids ) ) {
+				$raw = get_field( 'oppiaste_term_default', 'option' );
+				$raw = is_array( $raw ) ? $raw : ( $raw ? array( $raw ) : array() );
+				foreach ( $raw as $t ) {
+					$default_term_ids[] = ( $t instanceof \WP_Term ) ? (int) $t->term_id : (int) $t;
 				}
+				$default_term_ids = array_values( array_filter( $default_term_ids ) );
 			}
-			wp_reset_postdata();
+
+			$link_terms = ! empty( $user_term_ids ) ? $user_term_ids : $default_term_ids;
+
+			// Default query
+			if ( ! empty( $link_terms ) ) {
+				$args = array(
+					'post_type'      => 'links',
+					'posts_per_page' => -1,
+					'tax_query'      => array(
+						array(
+							'taxonomy'         => 'cornerlabels',
+							'field'            => 'term_id',
+							'terms'            => $link_terms,
+							'operator'         => 'IN',
+							'include_children' => false,
+						),
+					),
+				);
+
+				$query = new \WP_Query( $args );
+
+				if ( $query->have_posts() ) {
+					while ( $query->have_posts() ) {
+						$query->the_post();
+						$link_array = get_field( 'link' );
+						$url        = $link_array['url']   ?? '';
+						$title      = $link_array['title'] ?? '';
+
+						// Skip if user has removed this default link
+						if ( in_array( $url, $own_links['removed_default_urls'], true ) ) {
+							continue;
+						}
+
+						$all_links[] = array(
+							'title' => $title,
+							'url'   => $url,
+							'type'  => 'default',
+						);
+					}
+				}
+				wp_reset_postdata();
+			}
 		}
 
 		// User-added custom links
-		foreach ( $own_links['added_custom_links'] as $row ) {
-			$all_links[] = array(
-				'title' => $row['url_name'],
-				'url'   => $row['url'],
-				'type'  => 'custom',
-			);
+		if ( $include_custom ) {
+			foreach ( $own_links['added_custom_links'] as $row ) {
+				$all_links[] = array(
+					'title' => $row['url_name'],
+					'url'   => $row['url'],
+					'type'  => 'custom',
+				);
+			}
 		}
 
 		// Order alphabetically

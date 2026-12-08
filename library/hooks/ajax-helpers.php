@@ -385,15 +385,25 @@ function ajax_reset_own_links() {
 
 	$user_id = esc_attr( $_POST['user_id'] );
 
-	$default_user_own_links = [
-		'removed_default_urls' => [],
-		'added_custom_links'   => [],
-	];
+	if ( ! $user_id ) {
+		wp_send_json_error( [ 'message' => 'Ei kirjautunut.' ], 403 );
+	}
 
-	update_user_meta( $user_id, 'user_opehuone_own_links', $default_user_own_links );
+	$own_links = \User_settings::get_user_own_links( $user_id );
 
-	// Send a success response
-	wp_send_json_success( [ 'message' => 'Linkit resetoitu.' ] );
+	if ( ! is_array( $own_links ) ) {
+		$own_links = [
+			'removed_default_urls' => [],
+			'added_custom_links'   => [],
+		];
+	}
+
+	// Reset ONLY removed default links. Custom links are left untouched.
+	$own_links['removed_default_urls'] = [];
+
+	update_user_meta( $user_id, 'user_opehuone_own_links', $own_links );
+
+	wp_send_json_success( [ 'message' => 'Oletuslinkit palautettu.' ] );
 }
 
 add_action( 'wp_ajax_reset_own_links', __NAMESPACE__ . '\\ajax_reset_own_links' );
