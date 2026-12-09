@@ -42,6 +42,6 @@ $is_open    = in_array( $box_id, $open_boxes, true );
 			<div class="user-favs-content">
 				<?php get_template_part( 'partials/sidebar/user-favs-content' ); ?>
 			</div>
-		<?php endif; ?>
-	</div>
+		</div>
+	<?php endif; ?>
 </div>
