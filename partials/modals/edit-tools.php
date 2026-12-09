@@ -12,12 +12,12 @@ $user_tools  = new User_tools();
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="edit-tools-modal__title">
-                    <?php esc_html_e( 'Omat työkalut' ); ?>
+                    <?php esc_html_e( 'Omat sovellukset' ); ?>
                 </h2>
                 <span class="edit-tools-modal__info" >
-                    <?php esc_html_e( 'Järjestä työkaluriviäsi raahaamalla työkalu haluttuun kohtaan.' ); ?>
+                    <?php esc_html_e( 'Järjestä oma sovellusvalikkosi raahaamalla kuvake haluamaasi kohtaan.' ); ?>
                 </span>
-                <button type="button" class="close" data-dismiss="modal" aria-label="<?php esc_html_e( 'Sulje omien työkalujen muokkaaminen' ); ?>">
+                <button type="button" class="close" data-dismiss="modal" aria-label="<?php esc_html_e( 'Sulje omien sovellusten muokkaaminen' ); ?>">
                     <?php esc_html_e( 'Sulje' ); ?>
                     <span aria-hidden="true"><?php the_svg( 'icons/close-icon' ); ?></span>
                 </button>
@@ -31,10 +31,10 @@ $user_tools  = new User_tools();
 
                     <div class="modal-header">
                         <h3 class="edit-tools-modal__title edit-tools-modal__title--inactive">
-                            <?php esc_html_e( 'Kaikki työkalut' ); ?>
+                            <?php esc_html_e( 'Kaikki sovellukset' ); ?>
                         </h3>
                         <span class="edit-tools-modal__info" >
-                            <?php esc_html_e( 'Valitse lisää työkaluja raahaamalla niitä Omat työkalut -näkymään.' ); ?>
+                            <?php esc_html_e( 'Valitse lisää sovelluksia raahaamalla niitä Omat sovellukset -näkymään.' ); ?>
                         </span>
                     </div>
 
@@ -46,7 +46,7 @@ $user_tools  = new User_tools();
                         <?php esc_html_e( 'Tallenna muutokset' ); ?>
                     </button>
                     <span class="edit-tools-modal__info" >
-                        <?php esc_html_e( 'Etkö löydä tarvitsemaasi työkalua? Ota yhteyttä opehuone@hel.fi' ); ?>
+                        <?php esc_html_e( 'Etkö löydä tarvitsemaasi sovellusta? Ota yhteyttä opehuone@hel.fi' ); ?>
                     </span>
                     <div class="edit-tools-form__notifications"></div>
                 </form>

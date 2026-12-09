@@ -8,14 +8,14 @@
 function register_cpt_tools() {
 
     $domain   = 'helsinki-universal';
-    $plural   = __( 'Omat työkalut', $domain );
-    $singular = __( 'Työkalu', $domain );
+    $plural   = __( 'Omat sovellukset', $domain );
+    $singular = __( 'Sovellus', $domain );
 
     $labels = array(
         'name'                  => _x( $plural, 'Post Type yleinen nimi', $domain ),
         'singular_name'         => _x( $singular, 'Post Type yksittäinen nimi', $domain ),
         'menu_name'             => $plural,
-        'name_admin_bar'        => __( 'Työkalut', $domain ),
+        'name_admin_bar'        => __( 'Sovellukset', $domain ),
         'archives'              => __( 'Arkistot', $domain ),
         'attributes'            => __( 'Arkistot', $domain ),
         'parent_item_colon'     => __( 'Yläsivu:', $domain ),
@@ -42,8 +42,8 @@ function register_cpt_tools() {
     );
 
     $args = array(
-        'label'               => __( 'Työkalut', $domain ),
-        'description'         => __( 'Työkalut kuvaus', $domain ),
+        'label'               => __( 'Sovellukset', $domain ),
+        'description'         => __( 'Sovellusten kuvaus', $domain ),
         'labels'              => $labels,
         'supports'            => array( 'title' ),
         'hierarchical'        => true,
@@ -58,7 +58,7 @@ function register_cpt_tools() {
         'publicly_queryable'  => true,
         'capability_type'     => 'page',
         'show_in_rest'        => true,
-        'menu_icon'           => 'dashicons-hammer',
+        'menu_icon'           => 'dashicons-screenoptions',
     );
 
     register_post_type( 'tools', $args );

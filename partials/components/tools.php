@@ -7,12 +7,12 @@ $user_tools  = new User_tools();
 ?>
 <div class="tools-wrapper">
     <div class="tools-wrapper__header">
-        <h3 class="tools-wrapper__dock-title"><?php esc_html_e( 'Omat työkalut' ); ?></h3>
+        <h3 class="tools-wrapper__dock-title"><?php esc_html_e( 'Omat sovellukset' ); ?></h3>
         <!-- Edit tools button that opens a modal -->
         <div class="tools-actions-row__item">
             <?php if ( is_user_logged_in() ) : ?>
                 <button class="edit-tools-toggler"
-                        title="<?php esc_html_e( 'Avaa uuden palvelun lisääminen' ); ?>"
+                        title="<?php esc_html_e( 'Avaa sovellusten muokkaaminen' ); ?>"
                         data-toggle="modal" data-target="#edit-tools-modal">
                     <?php esc_html_e( 'Muokkaa' ); ?>
                     <?php the_svg( 'icons/settings' ); ?>
@@ -30,7 +30,7 @@ $user_tools  = new User_tools();
         <!-- Show/hide tools button -->
         <div class="tools-actions-row__item">
             <button class="all-tools-toggler" aria-haspopup="true" aria-expanded="false"
-                    aria-label="<?php esc_html_e( 'Avaa tai sulje loput työkalut' ); ?>">
+                    aria-label="<?php esc_html_e( 'Avaa tai sulje loput sovellukset' ); ?>">
                 <?php the_svg('icons/arrow-down'); ?>
             </button>
         </div>
@@ -39,7 +39,7 @@ $user_tools  = new User_tools();
     <!-- Container that holds all "inactive" tools -->
     <div class="tools-row-wrapper tools-row-wrapper--inactive">
         <div class="tools-wrapper__header">
-            <h3 class="tools-wrapper__dock-title"><?php esc_html_e( 'Kaikki työkalut' ); ?></h3>
+            <h3 class="tools-wrapper__dock-title"><?php esc_html_e( 'Kaikki sovellukset' ); ?></h3>
         </div>
         <div class="tools-row tools-row--inactive" id="front-inactive-tools">
             <?php Utils\the_tools_row( false ); ?>

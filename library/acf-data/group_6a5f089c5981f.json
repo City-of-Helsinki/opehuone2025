@@ -1,10 +1,10 @@
 {
     "key": "group_6a5f089c5981f",
-    "title": "Omien työkalujen asetukset",
+    "title": "Omien sovellusten asetukset",
     "fields": [
         {
             "key": "field_6a5f089c615a6",
-            "label": "Työkalun URL",
+            "label": "Sovelluksen URL",
             "name": "tool_url",
             "aria-label": "",
             "type": "url",
@@ -22,7 +22,7 @@
         },
         {
             "key": "field_6a5f089c650f0",
-            "label": "Työkalun kuvake",
+            "label": "Sovelluksen kuvake",
             "name": "tool_icon",
             "aria-label": "",
             "type": "image",
@@ -66,7 +66,7 @@
     "description": "",
     "show_in_rest": 0,
     "display_title": "",
-    "allow_ai_access": false,
+    "enable_acf_abilities": 1,
     "ai_description": "",
-    "modified": 1784613054
+    "modified": 1796815730
 }

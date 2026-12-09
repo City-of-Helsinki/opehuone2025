@@ -1,4 +1,5 @@
 .tools-wrapper {
+	position: relative;
 	width: 100%;
 	padding: 1rem;
 	margin-right: auto;
@@ -9,7 +10,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin: 1rem 0;
+		margin: 0 0 1rem 0;
 
 		.tools-actions-row {
 			&__item {
@@ -56,21 +57,13 @@
 }
 
 .tools-row.tools-row--active {
+	padding-right: 36px; // = toggler button 32px + 4px margin to .tools-column that has 12px margin-left and margin-right
+
 	&#front-active-tools {
 		// This is the height of 1) tools-column 70px + 2) Margin bottom of tools-column (because tooltip 2 row text + positioning is 57px)
 		max-height: 127px;
 		overflow: hidden;
 		transition: all 0.5s ease-in-out;
-	}
-}
-
-.tools-actions-row {
-	display: flex;
-
-	&__item {
-		flex: 1;
-		display: flex;
-		justify-content: center;
 	}
 }
 
@@ -176,9 +169,28 @@
 	}
 }
 
+.tools-actions-row {
+	display: block;
+	position: absolute;
+	right: 16px;
+	top: 86px; // Half of first active-tools row
+
+	.tools-actions-row__item {
+		width: 32px;
+		height: 32px;
+	}
+}
+
 .all-tools-toggler {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
 	border: none;
 	background-color: transparent;
+	padding: 0;
+	cursor: pointer;
 
 	&:focus {
 		outline: 1px dotted #000;
@@ -187,7 +199,7 @@
 	> img,
 	> svg {
 		width: 32px;
-		height: auto;
+		height: 32px;
 		transform: rotate(0deg);
 		transition: all 0.5s ease;
 	}
@@ -211,7 +223,7 @@
 	line-height: 1;
 	font-weight: bold;
 	color: #000000;
-	padding-right: 5px;
+	padding-right: 0;
 
 	&:hover {
 		text-decoration: underline;
