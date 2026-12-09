@@ -18,6 +18,21 @@
 		}
 	}
 
+	&__empty {
+		font-size: var(--opehuone--font-size--normal);
+	}
+
+	&__edit-trigger {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
 	&__item {
 		display: flex;
 		align-items: center;
