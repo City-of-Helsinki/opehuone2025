@@ -8,7 +8,7 @@
 function register_cpt_tools() {
 
     $domain   = 'helsinki-universal';
-    $plural   = __( 'Omat sovellukset', $domain );
+    $plural   = __( 'Sovellukset', $domain );
     $singular = __( 'Sovellus', $domain );
 
     $labels = array(
