@@ -54,6 +54,11 @@ Helpers\require_files( dirname( __FILE__ ) . '/library/utils' );
 Helpers\require_files( dirname( __FILE__ ) . '/library/acf-options' );
 
 /**
+ * Require acf blocks
+ */
+Helpers\require_files( dirname( __FILE__ ) . '/library/acf-blocks' );
+
+/**
  * Require custom post types and taxonomies
  */
 Helpers\require_files( dirname( __FILE__ ) . '/library/custom-posts' );
@@ -63,6 +68,13 @@ Helpers\require_files( dirname( __FILE__ ) . '/library/taxonomies' );
  * Hooks
  */
 Helpers\require_files( dirname( __FILE__ ) . '/library/hooks' );
+
+/**
+ * Require admin functions and widgets
+ */
+if ( is_admin() ) {
+    Helpers\require_files( dirname( __FILE__ ) . '/library/admin' );
+}
 
 /**
  * Register local ACF-json
@@ -158,17 +170,38 @@ add_filter('wp_sentry_before_send', function (\Sentry\Event $event, ?\Sentry\Eve
     return $event; // keep everything else
 }, 100, 2);
 
-// Add Askem to post content
-add_action( 'template_redirect', function() {
-    if ( is_singular( 'post' ) && apply_filters( 'helsinki_feedback_enabled', false ) ) {
-        add_filter( 'body_class', 'helsinki_feedback_buttons_body_class', 10 );
-        add_action( 'helsinki_content_body_after', 'helsinki_feedback_buttons', 21 );
-    }
-}, 20 );
+// Move Askem feedback buttons from the parent theme's default hook to our own hook: opehuone_askem
+// Used atm. at partials/page-with-sidemenu.php, partials/page-without-sidemenu.php, and partials/single.php
+add_action( 'helsinki_feedback_buttons_layout', function ( $layout ) {
+    add_action( 'template_redirect', function () use ( $layout ) {
+        $callback = array( $layout, 'render' );
 
-// Remove featured image support from pages and trainings.
-function opehuone_remove_featured_image_support() {
-   remove_post_type_support('page', 'thumbnail');
-   remove_post_type_support('training', 'thumbnail');
+        // Check if the layout is actually registered in the parent theme
+        if ( false === has_action( $layout->hook_name(), $callback ) ) {
+            return;
+        }
+
+        remove_action( $layout->hook_name(), $callback, $layout->hook_priority() );
+
+        // Add the layout to the custom hook "opehuone_askem"
+        add_action( 'opehuone_askem', $callback, 21 );
+    }, 20 );
+} );
+
+// Remove featured image support from pages and trainings admin for non-admin/-editor users.
+function opehuone_remove_thumbnail_support( $current_screen ) {
+
+    $post_types    = array( 'page', 'training' );
+    $allowed_roles = array( 'administrator', 'editor' );
+
+    if ( ! isset( $current_screen->post_type ) || ! in_array( $current_screen->post_type, $post_types, true ) ) {
+        return;
+    }
+
+    $user = wp_get_current_user();
+
+    if ( ! array_intersect( $allowed_roles, $user->roles ) ) {
+        remove_post_type_support( $current_screen->post_type, 'thumbnail' );
+    }
 }
-add_action('init', 'opehuone_remove_featured_image_support');
+add_action( 'current_screen', 'opehuone_remove_thumbnail_support' );

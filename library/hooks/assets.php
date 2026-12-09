@@ -30,6 +30,7 @@ function add_frontend_enqueue_scripts() {
     wp_localize_script( 'opehuone-screen', 'opehuone_js', [
             'ajax_url'            => admin_url( 'admin-ajax.php' ),
             'user_id'             => is_user_logged_in() ? get_current_user_id() : 1,
+			'is_logged_in'        => is_user_logged_in(),
             'add_new_form_errors' => esc_html__( 'Uuden palvelun lisäämisessä on ongelmia. Syötitkö tarvittavat tiedot?', TEXT_DOMAIN ),
             'new_service_added'   => esc_html__( 'Uusi palvelu lisätty onnistuneesti.', TEXT_DOMAIN ),
             'unread_posts_number' => $utils->get_number_of_posts_since( $utils->get_last_visited_archive_year(), $utils->get_last_visited_archive_month(), $utils->get_last_visited_archive_day() ),
@@ -100,6 +101,23 @@ function enqueue_login_assets() {
 
 add_action( 'login_enqueue_scripts', __NAMESPACE__ . '\\enqueue_login_assets' );
 
+/**
+ * Enqueue assets for the WordPress dashboard (widgets etc.)
+ *
+ * @return void
+ */
+function enqueue_dashboard_assets() {
+	$style_asset = require_once \get_theme_file_path( 'build/css/dashboard.asset.php' );
+
+	\wp_enqueue_style(
+		'opehuone-dashboard',
+		\get_theme_file_uri( 'build/css/dashboard.css' ),
+		$style_asset['dependencies'],
+		$style_asset['version']
+	);
+}
+
+add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\enqueue_dashboard_assets' );
 /**
  * Remove jquery-migrate from front end
  *

@@ -64,6 +64,12 @@ function ajax_update_user_oppiaste_settings() {
 
 add_action( 'wp_ajax_update_users_oppiaste_settings', __NAMESPACE__ . '\\ajax_update_user_oppiaste_settings' );
 
+function get_user_favorites_box_markup() {
+	ob_start();
+	get_template_part( 'partials/sidebar/user-favs-content' );
+	return ob_get_clean();
+}
+
 /**
  * Add post to favs
  */
@@ -85,7 +91,11 @@ function ajax_favs_add() {
 		update_user_meta( $user_id, 'opehuone_favs', $posts );
 	}
 
-	wp_send_json_success( [ 'message' => 'suosikki lisätty', 'postID' => $post_id ] );
+	wp_send_json_success( [
+		'message'           => 'suosikki lisätty',
+		'postID'            => $post_id,
+		'favoritesBoxMarkup' => get_user_favorites_box_markup(),
+	] );
 }
 
 add_action( 'wp_ajax_favs_add', __NAMESPACE__ . '\\ajax_favs_add' );
@@ -113,10 +123,34 @@ function ajax_favs_remove() {
 
 	update_user_meta( $user_id, 'opehuone_favs', $new_array );
 
-	wp_send_json_success( [ 'message' => 'Suosikki poistettu', 'postID' => $post_id ] );
+	wp_send_json_success( [
+		'message'           => 'Suosikki poistettu',
+		'postID'            => $post_id,
+		'favoritesBoxMarkup' => get_user_favorites_box_markup(),
+	] );
 }
 
 add_action( 'wp_ajax_favs_remove', __NAMESPACE__ . '\\ajax_favs_remove' );
+
+/**
+ * Update user favs list order
+ */
+function ajax_favs_update_order() {
+	verify_logged_in_request( $_POST['nonce'] );
+
+	$new_order = json_decode(stripslashes($_POST['newOrder']), true);
+	$user_id   = $_POST['userId'];
+
+	if ( !is_array( $new_order ) ) {
+		wp_send_json_error('Virheellinen data');
+	}
+
+	update_user_meta( $user_id, 'opehuone_favs', $new_order );
+
+	wp_send_json_success( [ 'message' => 'Suosikkien järjestys päivitetty', 'newOrder' => $new_order ] );
+}
+
+add_action( 'wp_ajax_favs_update_order', __NAMESPACE__ . '\\ajax_favs_update_order' );
 
 /**
  * Update tutor page schools
@@ -351,15 +385,25 @@ function ajax_reset_own_links() {
 
 	$user_id = esc_attr( $_POST['user_id'] );
 
-	$default_user_own_links = [
-		'removed_default_urls' => [],
-		'added_custom_links'   => [],
-	];
+	if ( ! $user_id ) {
+		wp_send_json_error( [ 'message' => 'Ei kirjautunut.' ], 403 );
+	}
 
-	update_user_meta( $user_id, 'user_opehuone_own_links', $default_user_own_links );
+	$own_links = \User_settings::get_user_own_links( $user_id );
 
-	// Send a success response
-	wp_send_json_success( [ 'message' => 'Linkit resetoitu.' ] );
+	if ( ! is_array( $own_links ) ) {
+		$own_links = [
+			'removed_default_urls' => [],
+			'added_custom_links'   => [],
+		];
+	}
+
+	// Reset ONLY removed default links. Custom links are left untouched.
+	$own_links['removed_default_urls'] = [];
+
+	update_user_meta( $user_id, 'user_opehuone_own_links', $own_links );
+
+	wp_send_json_success( [ 'message' => 'Oletuslinkit palautettu.' ] );
 }
 
 add_action( 'wp_ajax_reset_own_links', __NAMESPACE__ . '\\ajax_reset_own_links' );
@@ -651,7 +695,8 @@ function ajax_update_front_page_posts() {
         $sticky_query_args = wp_parse_args( [
             'post__in'       => $sticky_posts,
             'posts_per_page' => $max_posts, // important: cap stickies to max_posts
-            'orderby'        => 'post__in',
+            'orderby'        => 'date', // order by date to show the most recent sticky posts first
+			'order'          => 'DESC',
         ], $query_args );
 
         $sticky_query = new \WP_Query( $sticky_query_args );
@@ -985,3 +1030,32 @@ function ajax_load_concentration() {
 
 add_action( 'wp_ajax_load_concentration', __NAMESPACE__ . '\\ajax_load_concentration' );
 add_action( 'wp_ajax_nopriv_load_concentration', __NAMESPACE__ . '\\ajax_load_concentration' );
+
+/**
+ * Handler to save home pages sidebar box accordion states
+ */
+function opehuone_sidebar_box_accordion_states() {
+	check_ajax_referer( 'opehuone_nonce', 'nonce' );
+
+	$user_id = get_current_user_id();
+	$box_id  = isset( $_POST['box'] ) ? sanitize_key( wp_unslash( $_POST['box'] ) ) : '';
+	$open    = isset( $_POST['open'] ) && '1' === $_POST['open'];
+
+	if ( ! $user_id || ! $box_id ) {
+		wp_send_json_error( null, 400 );
+	}
+
+	$open_boxes = get_user_meta( $user_id, 'open_accordions', true );
+	$open_boxes = is_array( $open_boxes ) ? $open_boxes : [];
+
+	if ( $open ) {
+		$open_boxes[] = $box_id;
+	} else {
+		$open_boxes = array_diff( $open_boxes, [ $box_id ] );
+	}
+
+	update_user_meta( $user_id, 'open_accordions', array_values( array_unique( $open_boxes ) ) );
+
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_opehuone_sidebar_box_accordion_states', __NAMESPACE__ . '\\opehuone_sidebar_box_accordion_states' );

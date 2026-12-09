@@ -28,8 +28,9 @@ if ( ! empty( $sticky_posts ) ) {
     $sticky_query_args = [
             'post_type'      => 'post',
             'posts_per_page' => $max_posts,
-            'post__in'      => $sticky_posts,
-            'orderby' => 'post__in'
+            'post__in'       => $sticky_posts,
+            'orderby'        => 'date', // order by date to show the most recent sticky posts first
+			'order'          => 'DESC',
     ];
 
     $sticky_query_args['tax_query'] = $tax_query;
@@ -58,22 +59,24 @@ if ( $sticky_count + count( $regular_query->posts ) === 0 ) {
 
 ?>
 
-<h2 class="front-page-posts-filter__title">
-    <?php esc_html_e('Uutiset', 'helsinki-universal'); ?>
-</h2>
+<div class="front-page-news-wrapper">
+    <h2 class="front-page-posts-filter__title">
+        <?php esc_html_e('Uutiset', 'helsinki-universal'); ?>
+    </h2>
 
-<?php get_template_part('partials/front-page-filters'); ?>
+    <?php get_template_part('partials/front-page-filters'); ?>
 
-<div class="b-posts-row">
-    <?php
-    display_sticky_and_regular_posts($sticky_count, $sticky_query, $user_favs, $remaining, $regular_query);
+    <div class="b-posts-row">
+        <?php
+        display_sticky_and_regular_posts($sticky_count, $sticky_query, $user_favs, $remaining, $regular_query);
 
-    wp_reset_postdata();
-    ?>
-</div>
+        wp_reset_postdata();
+        ?>
+    </div>
 
-<div class="b-posts-row__button-wrapper">
-    <a href="<?php echo esc_url(get_post_type_archive_link('post')); ?>" class="b-posts-row__more-btn">
-        <?php esc_html_e('Katso kaikki uutiset', 'helsinki-universal'); ?>
-    </a>
+    <div class="b-posts-row__button-wrapper">
+        <a href="<?php echo esc_url(get_post_type_archive_link('post')); ?>" class="b-posts-row__more-btn">
+            <?php esc_html_e('Katso kaikki uutiset', 'helsinki-universal'); ?>
+        </a>
+    </div>
 </div>

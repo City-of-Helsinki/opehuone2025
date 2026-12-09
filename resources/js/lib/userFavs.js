@@ -1,4 +1,5 @@
 import { getTranslations } from './translations';
+import Sortable from 'sortablejs';
 
 const T = getTranslations('opehuone-variables');
 
@@ -15,17 +16,80 @@ const pinnedSvg = `<svg width="42" height="42" viewBox="0 0 42 42" fill="none" x
 const buttonAriaPinned = 'Poista sivu kirjanmerkeistä';
 const buttonAriaPin = 'Lisää sivu kirjanmerkkeihin';
 
+const getUserFavsElements = () => ({
+	editFavsButton: document.querySelector('.edit-favs-button'),
+	userFavsBox: document.querySelector('.user-favs-box'),
+	userFavsContent: document.querySelector('.user-favs-content'),
+	userFavList: document.querySelector('.user-favs-list'),
+});
+
+const replaceFavoritesBox = (markup) => {
+	if (!markup) return;
+
+	const { userFavsBox, userFavsContent } = getUserFavsElements();
+	const isModificationOngoing = userFavsBox?.classList.contains(
+		'user-favs-box__modification-ongoing'
+	);
+
+	destroySortable();
+	if (!userFavsBox || !userFavsContent) return;
+
+	userFavsContent.innerHTML = markup;
+
+	if (!isModificationOngoing) return;
+
+	const { editFavsButton, userFavList } = getUserFavsElements();
+
+	// Last favorite removed -> no more items to edit
+	if (!editFavsButton || !userFavList) {
+		userFavsBox.classList.remove('user-favs-box__modification-ongoing');
+		return;
+	}
+
+	const editFavsButtonText = editFavsButton.querySelector('span');
+	if (editFavsButtonText) {
+		editFavsButtonText.textContent = 'Poistu muokkaustilasta';
+	}
+
+	initSortable();
+};
+
+const setPinButtonState = (pinButton, addFavorite) => {
+	if (pinButton.classList.contains('b-post__pinner')) {
+		pinButton.innerHTML = addFavorite ? pinnedSvg : pinSvg;
+		pinButton.setAttribute(
+			'aria-label',
+			addFavorite ? buttonAriaPinned : buttonAriaPin
+		);
+	} else if (pinButton.classList.contains('pin-btn')) {
+		pinButton.classList.toggle('pinned', addFavorite);
+		pinButton.setAttribute('aria-pressed', addFavorite);
+	}
+
+	pinButton.setAttribute(
+		'data-action',
+		addFavorite ? 'favs_remove' : 'favs_add'
+	);
+};
+
+const syncPinButtons = (postId, addFavorite) => {
+	const pinButtons = document.querySelectorAll(
+		`.b-post__pinner[data-post-id="${postId}"], .pin-btn[data-post-id="${postId}"]`
+	);
+
+	pinButtons.forEach((pinButton) => {
+		setPinButtonState(pinButton, addFavorite);
+	});
+};
+
 const addToFavs = () => {
 	document.addEventListener('click', (event) => {
-		let isSmallPinButton = true;
-
 		// This is pin button for front page post listing (small bookmark icon)
 		let pinnerButton = event.target.closest('.b-post__pinner');
 
 		if (!pinnerButton) {
 			// Large pin-button element located for individual pages/posts
 			pinnerButton = event.target.closest('.pin-btn');
-			isSmallPinButton = false;
 		}
 
 		if (!pinnerButton) return; // Ignore clicks outside .b-post__pinner buttons
@@ -54,36 +118,153 @@ const addToFavs = () => {
 				}
 				return response.json();
 			})
-			.then(() => {
+			.then((result) => {
 				const addFavorite = action === 'favs_add';
 
-				// Toggle button content and data-action attribute
-				if (isSmallPinButton) {
-					pinnerButton.innerHTML = addFavorite ? pinnedSvg : pinSvg;
-					pinnerButton.setAttribute(
-						'data-action',
-						addFavorite ? 'favs_remove' : 'favs_add'
-					);
-					pinnerButton.setAttribute(
-						'aria-label',
-						addFavorite ? buttonAriaPinned : buttonAriaPin
-					);
-				} else {
-					pinnerButton.classList.toggle('pinned', addFavorite);
-					pinnerButton.setAttribute(
-						'aria-pressed',
-						pinnerButton.classList.contains('pinned')
-					);
-					pinnerButton.setAttribute(
-						'data-action',
-						addFavorite ? 'favs_remove' : 'favs_add'
-					);
-				}
+				syncPinButtons(postId, addFavorite);
+				replaceFavoritesBox(result?.data?.favoritesBoxMarkup);
 			})
 			.catch((error) => console.error('AJAX Error:', error));
 	});
 };
 
+let favsSortable = null;
+
+const removeFromFavs = () => {
+	document.addEventListener('click', (event) => {
+		const clickedRemoveButton = event.target.closest('.remove-fav-button');
+		if (!clickedRemoveButton) return;
+
+		const action = clickedRemoveButton.getAttribute('data-action');
+		const postId = clickedRemoveButton.getAttribute('data-post-id');
+
+		if (!action || !postId) {
+			console.error('Missing data attributes: action or postId.');
+			return;
+		}
+
+		// Confirm removal with the user
+		const confirmed = confirm(
+			'Haluatko varmasti poistaa tämän linkin omista kirjanmerkeistäsi?'
+		);
+		if (!confirmed) return;
+
+		fetch(T.ajaxUrl, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({
+				action,
+				userId: T.userId,
+				postId,
+				nonce: T.opehuoneNonce,
+			}),
+		})
+			.then((response) => {
+				if (!response.ok) {
+					throw new Error(`HTTP error! Status: ${response.status}`);
+				}
+				return response.json();
+			})
+			.then((result) => {
+				syncPinButtons(postId, false);
+				replaceFavoritesBox(result?.data?.favoritesBoxMarkup);
+			})
+			.catch((error) => console.error('AJAX Error:', error));
+	});
+};
+
+const saveFavsOrder = () => {
+	const { userFavList } = getUserFavsElements();
+	if (!userFavList) return;
+
+	const newOrder = Array.from(userFavList.children).map(
+		(item) => item.dataset.id
+	);
+
+	fetch(T.ajaxUrl, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+		body: new URLSearchParams({
+			action: 'favs_update_order',
+			userId: T.userId,
+			newOrder: JSON.stringify(newOrder),
+			nonce: T.opehuoneNonce,
+		}),
+	})
+		.then((response) => {
+			if (!response.ok) {
+				throw new Error(`HTTP error! Status: ${response.status}`);
+			}
+			return response.json();
+		})
+		.catch((error) => console.error('AJAX Error:', error));
+};
+
+// Initialize Sortable for user favorites list
+const initSortable = () => {
+	const { userFavList } = getUserFavsElements();
+	if (!userFavList || favsSortable) return;
+
+	favsSortable = new Sortable(userFavList, {
+		animation: 150,
+		handle: '.user-favs-list__item',
+		onStart: () => {
+			userFavList.classList.add('user-favs-list--dragging');
+		},
+		onEnd: (evt) => {
+			userFavList.classList.remove('user-favs-list--dragging');
+
+			// Save only if the order actually changed
+			if (evt.oldIndex !== evt.newIndex) {
+				saveFavsOrder();
+			}
+		},
+	});
+};
+
+// Destroy sortable when exiting edit mode
+const destroySortable = () => {
+	if (!favsSortable) return;
+
+	const { userFavList } = getUserFavsElements();
+
+	favsSortable.destroy();
+	favsSortable = null;
+	userFavList?.classList.remove('user-favs-list--dragging');
+};
+
+// Toggle edit mode
+const toggleFavsModify = () => {
+	const originalText = 'Muokkaa';
+	const toggleText = 'Poistu muokkaustilasta';
+
+	document.addEventListener('click', (event) => {
+		const clickedEditButton = event.target.closest('.edit-favs-button');
+		if (!clickedEditButton || clickedEditButton.disabled) return;
+
+		const { userFavsBox, userFavList } = getUserFavsElements();
+		const editFavsButtonText = clickedEditButton.querySelector('span');
+		if (!userFavsBox || !userFavList || !editFavsButtonText) return;
+
+		userFavsBox.classList.toggle('user-favs-box__modification-ongoing');
+		const isModificationOngoing = userFavsBox.classList.contains(
+			'user-favs-box__modification-ongoing'
+		);
+
+		if (isModificationOngoing) {
+			initSortable();
+		} else {
+			destroySortable();
+		}
+
+		editFavsButtonText.textContent = isModificationOngoing
+			? toggleText
+			: originalText;
+	});
+};
+
 export const userFavs = () => {
 	addToFavs();
+	removeFromFavs();
+	toggleFavsModify();
 };
