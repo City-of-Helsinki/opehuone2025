@@ -10,9 +10,13 @@ $is_open    = in_array( $box_id, $open_boxes, true );
 $current_user = wp_get_current_user();
 $user_id      = $current_user->ID;
 
-$default_links = \User_settings::get_sorted_links_for_user( $user_id, 'default' );
-$custom_links  = \User_settings::get_sorted_links_for_user( $user_id, 'custom' );
+$default_links  = \User_settings::get_sorted_links_for_user( $user_id, 'default' );
+$custom_links   = \User_settings::get_sorted_links_for_user( $user_id, 'custom' );
 $oppiaste_title = Oppiaste_checker::get_own_links_title_by_oppiaste();
+$edit_trigger   = sprintf(
+	'<button type="button" class="side-links-list__edit-trigger">%s</button>',
+	esc_html__( 'Muokkaa-toiminnolla.', 'helsinki-universal' )
+);
 ?>
 
 <div class="sidebar-box sidebar-box--tram-light side-links-list-box">
@@ -59,7 +63,7 @@ $oppiaste_title = Oppiaste_checker::get_own_links_title_by_oppiaste();
 			</ul>
 			<p class="side-links-list__empty" id="own-links-empty"<?php echo empty( $custom_links ) ? '' : ' hidden'; ?>>
 				<?php esc_html_e( 'Et ole vielä lisännyt omia linkkejä.', 'helsinki-universal' ); ?>
-				<?php printf( esc_html__( 'Voit lisätä uusia linkkejä %s toiminnolla.', 'helsinki-universal'  ), '<strong>Muokkaa</strong>' ); ?>
+				<?php printf( esc_html__( 'Voit lisätä uusia linkkejä %s', 'helsinki-universal' ), $edit_trigger ); ?>
 			</p>
 
 			<h4 class="side-links-list__heading default-links-heading">
@@ -71,12 +75,12 @@ $oppiaste_title = Oppiaste_checker::get_own_links_title_by_oppiaste();
 				<?php endforeach; ?>
 			</ul>
 			<p class="side-links-list__empty" id="default-links-empty"<?php echo empty( $default_links ) ? '' : ' hidden'; ?>>
-				<?php esc_html_e( 'Ei oletuslinkkejä.', 'helsinki-universal' ); ?>
-				<?php printf( esc_html__( 'Voit palauttaa oletuslinkit %s toiminnolla.', 'helsinki-universal'  ), '<strong>Muokkaa</strong>' ); ?>
+				<?php esc_html_e( 'Ei näytettäviä koulutusasteen linkkejä.', 'helsinki-universal' ); ?>
+				<?php printf( esc_html__( 'Voit palauttaa oletuslinkit %s', 'helsinki-universal' ), $edit_trigger ); ?>
 			</p>
 
 			<div class="side-links-list__own-links-functions">
-				<div class="side-links-list__form-wrapper">
+				<div class="side-links-list__form-wrapper" id="own-links-form-wrapper">
 					<form class="side-links-list__form" id="own-links__add-new-form">
 						<fieldset class="own-links__add-new-form__fieldset">
 							<legend class="own-links__add-new-form__legend">
