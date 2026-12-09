@@ -10,10 +10,10 @@ if ( ! $user_favs ) {
 if ( count( $user_favs ) === 0 ) {
     ?>
     <p class="sidebar-box__placeholder-text">
-        <?php esc_html_e( 'Voit tallentaa Omiksi suosikeiksi uutisia ja Opehuoneen sisältösivuja.', 'helsinki-universal' ); ?>
+        <?php esc_html_e( 'Tänne voit tallentaa Opehuoneen sisätösivuja tai uutisia omiksi kirjanmerkeiksi.', 'helsinki-universal' ); ?>
     </p>
     <p class="sidebar-box__placeholder-text">
-        <?php esc_html_e( 'Löydät tallenna-napin jokaisen sisältösivun ja uutiskortin oikeasta yläkulmasta.', 'helsinki-universal' ); ?>
+        <?php esc_html_e( 'Löydät Tallenna-napin jokaisen sisältösivun ja uutiskortin oikeasta yläkulmasta.', 'helsinki-universal' ); ?>
     </p>
     <?php
 } else {
