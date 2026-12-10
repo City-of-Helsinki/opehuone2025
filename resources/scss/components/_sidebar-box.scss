@@ -5,6 +5,9 @@
 }
 
 .sidebar-box {
+	&.open-sidebar-box {
+		padding: 16px;
+	}
 	.sidebar-box-opener {
 		padding: var(--opehuone--spacing--x-small);
 		//display: none;
@@ -26,23 +29,21 @@
 		&__chevron-up-svg {
 			display: flex;
 			align-items: center;
-		}
-		&__chevron-down-svg,
-		&__chevron-up-svg {
 			width: 24px;
 			height: 24px;
+
+			svg {
+				display: block;
+				width: 24px;
+				height: 24px;
+			}
 		}
 
-		&__chevron-down-svg,
-		&__chevron-up-svg {
-			width: 24px;
-			height: 24px;
-		}
 		/* Hide the up chevron by default */
 		&__chevron-up-svg {
 			display: none;
 		}
-		/* When button has 'open', hide down chevron and show up chevron */
+
 		/* When button has 'open', hide down chevron and show up chevron */
 		&.open {
 			.sidebar-box__accordion-button__chevron-down-svg {
