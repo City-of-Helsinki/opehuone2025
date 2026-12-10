@@ -27,7 +27,7 @@ if ( ! $query->have_posts() ) {
 }
 ?>
 <h2 class="training-archive__sidebar-title">
-	<?php esc_html_e( 'Vielä ehdit ilmoittautua mukaan', 'helsinki-universal' ); ?>
+	<?php esc_html_e( 'Vielä ehdit ilmoittautua', 'helsinki-universal' ); ?>
 </h2>
 <ul class="b-reg-deadline-training-list">
 	<?php

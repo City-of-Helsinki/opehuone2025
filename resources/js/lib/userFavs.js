@@ -145,7 +145,7 @@ const removeFromFavs = () => {
 
 		// Confirm removal with the user
 		const confirmed = confirm(
-			'Haluatko varmasti poistaa tämän linkin omista sisällöistäsi?'
+			'Haluatko varmasti poistaa tämän linkin omista kirjanmerkeistäsi?'
 		);
 		if (!confirmed) return;
 

@@ -176,6 +176,25 @@ const toggleModifyVisibility = () => {
 				? toggleText
 				: originalText;
 	});
+
+	// Handle empty link-lists "Muokkaa-toiminnolla" triggers: open edit mode if closed, then scroll to form
+	sideLinksBox
+		.querySelectorAll('.side-links-list__edit-trigger')
+		.forEach((trigger) => {
+			trigger.addEventListener('click', () => {
+				if (
+					!sideLinksBox.classList.contains(
+						'side-links-list-box--modification-ongoing'
+					)
+				) {
+					mainModifyButton.click();
+				}
+
+				document
+					.querySelector('#own-links-form-wrapper')
+					?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			});
+		});
 };
 
 // Shared removal logic for both link types

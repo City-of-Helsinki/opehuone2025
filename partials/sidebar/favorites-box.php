@@ -10,8 +10,8 @@ $is_open    = in_array( $box_id, $open_boxes, true );
 
 	<?php if ( ! is_user_logged_in() ) : ?>
         <div class="sidebar-box__login-message">
-			<h3 class="sidebar-box__sub-title"><?php esc_html_e( 'Omat tallennetut sisällöt', 'helsinki-universal' ); ?></h3>
-			<p><?php esc_html_e( 'Kirjaudu sisään tallentaaksesi Opehuoneen sisältöjä suosikkeihisi sekä nähdäksesi tallentamasi sisällöt.', 'helsinki-universal' ); ?></p>
+			<h3 class="sidebar-box__sub-title"><?php esc_html_e( 'Omat kirjanmerkit', 'helsinki-universal' ); ?></h3>
+			<p><?php esc_html_e( 'Kirjaudu sisään tallentaaksesi Opehuoneen sisältöjä omiksi kirjanmerkeiksi sekä nähdäksesi tallentamasi sisällöt.', 'helsinki-universal' ); ?></p>
         </div>
 	<?php else : ?>
 
@@ -25,7 +25,7 @@ $is_open    = in_array( $box_id, $open_boxes, true );
 				aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
 
 				<span class="sidebar-box__accordion-button-title">
-					<?php esc_html_e( 'Omat tallennetut sisällöt', 'helsinki-universal' ); ?>
+					<?php esc_html_e( 'Omat kirjanmerkit', 'helsinki-universal' ); ?>
 				</span>
 
 				<span class="sidebar-box__accordion-button__chevron-down-svg">
@@ -42,6 +42,6 @@ $is_open    = in_array( $box_id, $open_boxes, true );
 			<div class="user-favs-content">
 				<?php get_template_part( 'partials/sidebar/user-favs-content' ); ?>
 			</div>
-		<?php endif; ?>
-	</div>
+		</div>
+	<?php endif; ?>
 </div>
