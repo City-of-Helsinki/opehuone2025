@@ -34,6 +34,7 @@
 		position: relative;
 		padding: var(--opehuone--spacing--small)
 			var(--opehuone--spacing--2-x-small);
+		background-color: #fff;
 		box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.25);
 
 		@each $name, $value in $all-post-tag-theme-colors {
