@@ -43,8 +43,12 @@ $user_tools  = new User_tools();
     <?php else : ?>
         <!-- Show all active tools -->
         <div class="tools-row tools-row--active" id="front-active-tools">
-            <?php Utils\the_tools_row( true ); ?>
+            <?php $has_active = Utils\the_tools_row( true ); ?>
         </div>
+        <p class="tools-row__empty" id="front-active-empty"<?php echo $has_active ? ' hidden' : ''; ?>>
+            <?php esc_html_e( 'Ei oletussovelluksia.' ); ?>
+            <?php esc_html_e( 'Voit lisätä sovelluksia Muokkaa-toiminnolla.' ); ?>
+        </p>
         
         <div class="tools-actions-row">
             <!-- Show/hide tools button -->

@@ -249,16 +249,6 @@
 				cursor: pointer;
 				@include create-button(true);
 			}
-
-			.edit-tools-form__notifications {
-				margin-top: 1rem;
-				font-size: 0.9rem;
-				color: #dc3545;
-			}
-
-			.edit-tools-form__notifications.success {
-				color: green;
-			}
 		}
 	}
 }

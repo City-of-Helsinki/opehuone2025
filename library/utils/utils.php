@@ -210,19 +210,24 @@ function the_tools_row( bool $is_active ) {
         $tools_by_id[ $post->ID ] = $post;
     }
 
+    $rendered_tools = 0;
+
     if ( $is_active ) {
         foreach ( $active_tool_ids as $tool_id ) {
             if ( isset( $tools_by_id[ $tool_id ] ) ) {
                 render_tool_item( $tools_by_id[ $tool_id ], true );
+                $rendered_tools++;
             }
         }
     } else {
         foreach ( $all_tools as $post ) {
             if ( ! in_array( $post->ID, $active_tool_ids, true ) ) {
                 render_tool_item( $post, false );
+                $rendered_tools++;
             }
         }
     }
+    return $rendered_tools > 0;
 }
 
 function render_tool_item( \WP_Post $post, bool $is_active ) {

@@ -61,11 +61,9 @@ modal?.addEventListener('click', (event) => {
 
 export const saveOwnTools = () => {
 	const form = jQuery('#edit-tools-form');
-	const notifications = jQuery('.edit-tools-form__notifications');
 
 	form.on('submit', function (event) {
 		event.preventDefault();
-		notifications.hide();
 
 		const activeToolIds = jQuery('#active-tools [data-tool-id]')
 			.map(function () {
@@ -74,6 +72,7 @@ export const saveOwnTools = () => {
 			.get();
 
 		form.addClass('form-loading');
+		submitButton.text('Tallennetaan...');
 
 		jQuery.ajax({
 			url: opehuone_js.ajax_url,
@@ -84,10 +83,6 @@ export const saveOwnTools = () => {
 				nonce: opehuone_js.opehuone_nonce,
 			},
 			success: function (response) {
-				notifications.show();
-				notifications.text(opehuone_js.tools_saved_message);
-				notifications.addClass('success');
-
 				if (response.success && response.data) {
 					jQuery('#active-tools').html(response.data.active_html);
 					jQuery('#inactive-tools').html(response.data.inactive_html);
@@ -99,19 +94,13 @@ export const saveOwnTools = () => {
 					);
 					// Reinitialize the toggler, form submit button and sortable after updating the HTML
 					togglerDefaults();
-					disableSubmitButton();
+					updateActiveEmptyState();
+					disableSubmitButton(); // "Muutokset tallennettu"
 					initSortable();
 				}
-
-				setTimeout(() => {
-					notifications.fadeOut();
-					notifications.removeClass('success');
-				}, 5000);
 			},
 			error: function () {
-				notifications.show();
-				notifications.text(opehuone_js.tools_save_error);
-				notifications.addClass('error');
+				submitButton.text('Tallennus epäonnistui, yritä uudelleen');
 			},
 			complete: function () {
 				form.removeClass('form-loading');
@@ -136,6 +125,14 @@ const enableSubmitButton = () => {
 	}
 };
 
+// Show/hide the "no default tools" notice based on the active row
+const updateActiveEmptyState = () => {
+	const row = document.getElementById('front-active-tools');
+	const notice = document.getElementById('front-active-empty');
+	if (!row || !notice) return;
+	notice.hidden = row.querySelector('[data-tool-id]') !== null;
+};
+
 // Turn toggler functionality to default state after saving tools
 const togglerDefaults = () => {
 	const target = jQuery('.all-tools-toggler');
@@ -144,13 +141,11 @@ const togglerDefaults = () => {
 	jQuery('.tools-row-wrapper--inactive').slideUp(500);
 
 	const activeToolsRow = document.getElementById('front-active-tools');
+	if (!activeToolsRow) return;
+
 	activeToolsRow.style.maxHeight = '127px';
 
-	const isExpanded = activeToolsRow.classList.contains('tools-row--expanded');
-
-	if (isExpanded) {
-		// Back to one row
-		activeToolsRow.style.maxHeight = '127px';
+	if (activeToolsRow.classList.contains('tools-row--expanded')) {
 		activeToolsRow.classList.remove('tools-row--expanded');
 	}
 };
@@ -161,6 +156,11 @@ let inactiveSortableInstance = null;
 const initSortable = () => {
 	const activeSortableServices = document.getElementById('active-tools');
 	const inactiveSortableServices = document.getElementById('inactive-tools');
+	const markChanged = (evt) => {
+		// Ignore drops that ended where they started
+		if (evt.from === evt.to && evt.oldIndex === evt.newIndex) return;
+		enableSubmitButton();
+	};
 
 	if (!activeSortableServices || !inactiveSortableServices) {
 		return;
@@ -174,13 +174,16 @@ const initSortable = () => {
 		animation: 150,
 		ghostClass: 'tool-item--ghost',
 		sort: true,
+		onEnd: markChanged,
 	});
 	inactiveSortableInstance = new Sortable(inactiveSortableServices, {
 		group: 'shared-tools',
 		animation: 150,
 		ghostClass: 'tool-item--ghost',
 		sort: false,
+		onEnd: markChanged,
 	});
 };
 
 initSortable();
+updateActiveEmptyState();
