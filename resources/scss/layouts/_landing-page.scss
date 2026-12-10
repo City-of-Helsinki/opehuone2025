@@ -147,8 +147,9 @@
 			line-height: 1.5;
 		}
 
-		.front-page-news-wrapper {
-			background-color: var(--color-silver-medium-light);
+		.front-page-news-wrapper,
+		.front-page-trainings-wrapper {
+			background-color: var(--home-bg-color);
 			padding: var(--opehuone--spacing--x-small);
 			margin-top: var(--home-spacing);
 		}
