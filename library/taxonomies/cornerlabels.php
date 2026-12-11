@@ -51,7 +51,7 @@ function init_taxonomy() {
             'assign_terms' => 'edit_posts',
         ],
 	);
-	register_taxonomy( 'cornerlabels', [ 'post', 'training', 'page', 'links', 'services' ], $args );
+	register_taxonomy( 'cornerlabels', [ 'post', 'training', 'page', 'links', 'services', 'tools' ], $args );
 
 }
 
