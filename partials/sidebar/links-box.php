@@ -10,6 +10,9 @@ $is_open    = in_array( $box_id, $open_boxes, true );
 $current_user = wp_get_current_user();
 $user_id      = $current_user->ID;
 
+// Migrate legacy own_services to custom links if needed.
+\User_settings::maybe_migrate_legacy_services( $user_id );
+
 $default_links  = \User_settings::get_sorted_links_for_user( $user_id, 'default' );
 $custom_links   = \User_settings::get_sorted_links_for_user( $user_id, 'custom' );
 $oppiaste_title = Oppiaste_checker::get_own_links_title_by_oppiaste();

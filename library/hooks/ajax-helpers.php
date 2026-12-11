@@ -361,10 +361,8 @@ function ajax_remove_custom_link() {
 			continue;
 		}
 
-		$new_custom_links_array[] = [
-			'url'      => $link['url'],
-			'url_name' => $link['url_name'],
-		];
+		// Keep the row as is (including the "legacy" flag)
+		$new_custom_links_array[] = $link;
 	}
 
 	$new_meta_array = [

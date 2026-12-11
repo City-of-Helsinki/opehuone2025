@@ -7,7 +7,7 @@ if ( empty( $link ) || empty( $link['url'] ) ) {
 	return;
 }
 ?>
-<li class="side-links-list__item">
+<li class="side-links-list__item<?php echo ! empty( $link['legacy'] ) ? ' side-links-list__item--legacy' : ''; ?>">
 	<a href="<?php echo esc_url( $link['url'] ); ?>" class="side-links-list__link" target="_blank">
 		<?php echo esc_html( $link['title'] ); ?>
 	</a>
