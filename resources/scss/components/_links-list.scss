@@ -48,6 +48,13 @@
 				fill: #000;
 			}
 		}
+		&--legacy {
+			a {
+				&::after {
+					content: "*";
+				}
+			}
+		}
 	}
 
 	&__link {
