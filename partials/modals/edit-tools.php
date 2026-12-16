@@ -24,9 +24,11 @@ $user_tools  = new User_tools();
             </div>
             <div class="modal-body">
                 <form id="edit-tools-form">
-                    <!-- Show all active tools -->
-                    <div id="active-tools" class="tools-row tools-row--active connected-sortable-tools">
-                       <?php Utils\the_tools_row( true ); ?>
+                    <div class="tools-row-dropzone">
+                        <!-- Show all active tools -->
+                        <div id="active-tools" class="tools-row tools-row--active connected-sortable-tools">
+                            <?php Utils\the_tools_row( true ); ?>
+                        </div>
                     </div>
 
                     <div class="modal-header">
@@ -34,22 +36,26 @@ $user_tools  = new User_tools();
                             <?php esc_html_e( 'Kaikki opetuksen sovellukset' ); ?>
                         </h3>
                         <span class="edit-tools-modal__info" >
-                            <?php esc_html_e( 'Valitse lisää sovelluksia raahaamalla niitä ylös Omat sovellukset -näkymään.' ); ?>
-                            <?php printf(
-                                esc_html__( 'Mikäli valikoimasta puuttuu opetuksen yhteinen sovellus, lähetä meille sähköpostia osoitteeseen %s.', 'helsinki-universal' ),
-                                '<a href="mailto:kasko.opehuone@hel.fi">kasko.opehuone@hel.fi</a>'
-                            ); ?>
-                            <?php esc_html_e( 'Omia linkkejäsi voit lisätä Omat linkit -valikkoon etusivun oikeassa palstassa.' ); ?>
+                            <?php esc_html_e( 'Valitse lisää sovelluksia raahaamalla niitä ylös Omat sovellukset -näkymään. Muista lopuksi tallentaa tekemäsi muutokset.' ); ?>
                         </span>
                     </div>
 
+                    <div class="tools-row-dropzone">
                     <!-- Container that holds all "inactive" tools -->
-                    <div id="inactive-tools"  class="tools-row tools-row--inactive connected-sortable-tools">
-                        <?php Utils\the_tools_row( false ); ?>
+                        <div id="inactive-tools"  class="tools-row tools-row--inactive connected-sortable-tools">
+                            <?php Utils\the_tools_row( false ); ?>
+                        </div>
                     </div>
                     <button type="submit" class="edit-tools-form__btn edit-tools-form__btn--submit" id="submit-edit-tools-form">
                         <?php esc_html_e( 'Tallenna muutokset' ); ?>
                     </button>
+                    <span class="edit-tools-modal__info" >
+                        <?php printf(
+                            esc_html__( 'Mikäli valikoimasta puuttuu opetuksen yhteinen sovellus, lähetä meille sähköpostia osoitteeseen %s.', 'helsinki-universal' ),
+                            '<a href="mailto:kasko.opehuone@hel.fi">kasko.opehuone@hel.fi</a>'
+                        ); ?>
+                        <?php esc_html_e( 'Omia linkkejäsi voit lisätä Omat linkit -valikkoon etusivun oikeassa palstassa.' ); ?>
+                    </span>
                     <div class="edit-tools-form__notifications"></div>
                 </form>
             </div>
