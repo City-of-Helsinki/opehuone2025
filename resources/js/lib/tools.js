@@ -169,10 +169,27 @@ const initSortable = () => {
 	if (activeSortableInstance) activeSortableInstance.destroy();
 	if (inactiveSortableInstance) inactiveSortableInstance.destroy();
 
+	const lists = [activeSortableServices, inactiveSortableServices];
+
+	const showDropZones = (evt) => {
+		lists.forEach((list) => {
+			// You can't sort within the inactive list, so don't highlight it as droppable!
+			const isInactiveOrigin =
+				list === evt.from && list === inactiveSortableServices;
+			list.classList.toggle('tools-row--droppable', !isInactiveOrigin);
+		});
+	};
+
+	const hideDropZones = () => {
+		lists.forEach((list) => list.classList.remove('tools-row--droppable'));
+	};
+
 	activeSortableInstance = new Sortable(activeSortableServices, {
 		group: 'shared-tools',
 		animation: 150,
 		ghostClass: 'tool-item--ghost',
+		onChoose: showDropZones,
+		onUnchoose: hideDropZones,
 		sort: true,
 		onEnd: markChanged,
 	});
@@ -180,6 +197,8 @@ const initSortable = () => {
 		group: 'shared-tools',
 		animation: 150,
 		ghostClass: 'tool-item--ghost',
+		onChoose: showDropZones,
+		onUnchoose: hideDropZones,
 		sort: false,
 		onEnd: markChanged,
 	});
