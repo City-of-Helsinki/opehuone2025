@@ -1511,6 +1511,34 @@
             "save_options": 0
         },
         {
+            "key": "field_6b23873a264a4",
+            "label": "Oletussovellukset",
+            "name": "default_tools",
+            "aria-label": "",
+            "type": "relationship",
+            "instructions": "Ilman koulutusastetta olevien käyttäjien \"Omat sovellukset\". Sovellukset ladataan kerran ensimmäisellä kirjautumisella, jonka jälkeen käyttäjät voivat järjestellä sovelluksia oman käyttötarpeen mukaan.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "tools"
+            ],
+            "post_status": "",
+            "taxonomy": "",
+            "filters": "",
+            "return_format": "id",
+            "min": 1,
+            "max": "",
+            "allow_in_bindings": 0,
+            "elements": "",
+            "bidirectional": 0,
+            "bidirectional_target": []
+        },
+        {
             "key": "field_68b8271f1f7a4",
             "label": "Uutiset",
             "name": "",
@@ -1920,7 +1948,7 @@
     "description": "",
     "show_in_rest": 0,
     "display_title": "",
-    "allow_ai_access": false,
+    "enable_acf_abilities": 1,
     "ai_description": "",
-    "modified": 1794292149
+    "modified": 1797490752
 }
