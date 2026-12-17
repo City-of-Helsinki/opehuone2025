@@ -54,7 +54,7 @@ class Oppiaste_checker {
             return __( 'Vapaan sivistystyön linkit', TEXT_DOMAIN );
         }
 
-        return __( 'Omat linkit', TEXT_DOMAIN );
+        return __( 'Yhpan linkit', TEXT_DOMAIN );
     }
 
     public static function get_oppiaste_options_key() {
