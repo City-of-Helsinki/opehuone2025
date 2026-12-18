@@ -4,12 +4,6 @@
  * Class Oppiaste_settings_updater
  */
 class Oppiaste_settings_updater {
-    /**
-     * ID for term "Yhteiset"
-     *
-     * @var int
-     */
-    private static $yhteisetId = 679;
 
     /**
      * Function to be run via ajax that will update user taxonomy settings
@@ -23,7 +17,7 @@ class Oppiaste_settings_updater {
             $term_key = Oppiaste_checker::get_oppiaste_options_key();
 
             // If oppiaste is not found ==> skip user
-            if ( 'oppiaste_term_default' === $term_key ) {
+            if ( '' === $term_key ) {
                 continue;
             }
 
@@ -34,7 +28,7 @@ class Oppiaste_settings_updater {
                 continue;
             }
 
-            // Set yhteiset term id and just found oppiaste category id into new array
+            // Set just found oppiaste category id into new array
             $new_array                                                = self::get_oppiaste_array();
             $user_settings['what_to_show_categories']['cornerlabels'] = $new_array;
 
@@ -55,18 +49,18 @@ class Oppiaste_settings_updater {
 
         $term_key = Oppiaste_checker::get_oppiaste_options_key();
 
-        // If oppiaste is not found ==> set only yhteiset
-        if ( 'oppiaste_term_default' === $term_key ) {
-            return [ self::$yhteisetId ];
+        // If oppiaste is not found ==> set empty (= show everything)
+        if ( '' === $term_key ) {
+            return [];
         }
 
         $oppiaste_category_id = Oppiaste_checker::get_oppiaste_options_term_value();
 
-        // In case category does not have value, set only yhteiset
+        // In case category does not have value, set empty (= show everything)
         if ( empty( $oppiaste_category_id ) ) {
-            return [ self::$yhteisetId ];
+            return [];
         }
 
-        return [ $oppiaste_category_id, self::$yhteisetId ];
+        return [ $oppiaste_category_id ];
     }
 }

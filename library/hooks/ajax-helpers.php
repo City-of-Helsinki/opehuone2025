@@ -261,9 +261,12 @@ function ajax_update_user_settings() {
 
 	$user_id = $_POST['userId'];
 
-	// WP sets array from javascript to comma separated string
-	// So changing that to array
-	$cornerlabels = explode( ',', $_POST['cornerLabels'] );
+	$raw          = isset( $_POST['cornerLabels'] ) ? wp_unslash( $_POST['cornerLabels'] ) : '';
+	$cornerlabels = array_values(
+		array_filter(
+			array_map( 'absint', explode( ',', $raw ) )
+		)
+	);
 
 	$new_data = [
 		'what_to_show_categories' => [
@@ -816,20 +819,16 @@ add_action( 'wp_ajax_nopriv_update_front_page_training', __NAMESPACE__ . '\\ajax
 // Side-menu Ajax update for pages only
 function ajax_update_front_page_pages() {
     $cornerlabel_ids = $_POST['cornerLabels'] ?? [];
-    if (!is_array($cornerlabel_ids)) {
-        $cornerlabel_ids = explode(',', $cornerlabel_ids);
+    if ( ! is_array( $cornerlabel_ids ) ) {
+        $cornerlabel_ids = explode( ',', $cornerlabel_ids );
     }
 
-    // Get the default option (Kaikille yhteinen) and set it as one of the selected options
-    $default_cornerlabel = get_field( 'oppiaste_term_default', 'option' );
+    // Keep only valid term IDs
+    $cornerlabel_ids = array_values( array_filter( array_map( 'absint', $cornerlabel_ids ) ) );
 
-    if ( $default_cornerlabel !== false ) {
-        $cornerlabel_ids[] = (string) $default_cornerlabel;
-    }
+    $filter_not_found = empty( $cornerlabel_ids );
 
-    $filter_not_found = empty($cornerlabel_ids) || (count($cornerlabel_ids) === 1 && $cornerlabel_ids[0] === '');
-
-    $current_id = isset($_POST['currentPageId']) ? intval($_POST['currentPageId']) : 0;
+    $current_id = isset( $_POST['currentPageId'] ) ? intval( $_POST['currentPageId'] ) : 0;
     if (!$current_id || !get_post($current_id)) {
         wp_send_json_success(['output' => '<p class="error">Sivun ID puuttuu tai virheellinen.</p>']);
     }

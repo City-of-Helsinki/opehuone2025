@@ -1,9 +1,9 @@
 <?php
 use function Opehuone\TemplateFunctions\display_archive_multi_select_filters;
 use function Opehuone\TemplateFunctions\display_archive_multi_select_checkbox_filters;
-use function \Opehuone\TemplateFunctions\get_user_cornerlabels_with_added_default_value;
+use function \Opehuone\TemplateFunctions\get_user_cornerlabels;
 
-$user_cornerlabels   = get_user_cornerlabels_with_added_default_value();
+$user_cornerlabels   = get_user_cornerlabels();
 ?>
 
 <h2 class="posts-archive__section-title">

@@ -33,7 +33,7 @@ class User_tools {
      * Does the user have a recognised education level? Based on the school abbreviation.
      */
     private function user_has_education_level() {
-        if ( 'oppiaste_term_default' === Oppiaste_checker::get_oppiaste_options_key() ) {
+        if ( '' === Oppiaste_checker::get_oppiaste_options_key() ) {
             return false;
         }
 

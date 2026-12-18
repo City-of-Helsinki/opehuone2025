@@ -22,9 +22,12 @@ class Oppiaste_checker {
 
     public static function get_oppiaste_options_term_value() {
         $key   = self::get_oppiaste_options_key();
-        $value = get_field( $key, 'option' );
+        // No matching education level
+        if ( '' === $key ) {
+            return null;
+        }
 
-        return $value;
+        return get_field( $key, 'option' );
     }
 
     public static function get_own_links_title_by_oppiaste() {
@@ -84,7 +87,7 @@ class Oppiaste_checker {
             return 'oppiaste_term_vapaa_sivistystyo';
         }
 
-        return 'oppiaste_term_default';
+        return '';
     }
 
     private static function get_user_school_data() {
