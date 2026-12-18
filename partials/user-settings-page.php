@@ -4,7 +4,7 @@ if ( ! is_user_logged_in() ) {
 	return;
 }
 
-use function \Opehuone\TemplateFunctions\get_cornerlabels_without_default_value;
+use function \Opehuone\TemplateFunctions\get_all_cornerlabels;
 use function \Opehuone\TemplateFunctions\displayBannerWaveLineSvg;
 use function Opehuone\TemplateFunctions\displayHeroAngledKorosSvg;
 use function \Opehuone\TemplateFunctions\hide_holiday_counter;
@@ -89,7 +89,7 @@ $theme_image = get_field('profile_hero_image', 'options');
                             <span><?php esc_html_e('Valitse koulutusaste tai -asteet, joiden sisällöt haluat nähdä ensisijaisesti. Voit muokata koulutusastetta aina halutessasi. Valitessasi perusopetuksen tai lukiokoulutuksen, sinulle näytetään lomalaskuri.', 'helsinki-universal'); ?></span>
                             <div class="front-page-posts-filter__checkboxes-row">
                                 <?php
-                                $terms = get_cornerlabels_without_default_value();
+                                $terms = get_all_cornerlabels();
 
                                 if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
                                     foreach ( $terms as $term ) {

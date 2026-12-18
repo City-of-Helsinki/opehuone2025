@@ -167,7 +167,7 @@ function get_training_posts_query( $isAjax = false ): WP_Query {
         $values = get_URL_parameter_values($filter, $isAjax);
 
         if ( ! $isAjax && $filter === 'cornerlabels' && empty( $values ) ) {
-            $values = get_user_cornerlabels_with_added_default_value();
+            $values = get_user_cornerlabels();
         }
 
         if ( ! empty( $values ) ) {
@@ -263,23 +263,41 @@ function display_time_until_holidays(): void {
 
 
 /**
- * @return array
+ * Returns the user's selected cornerlabel term IDs.
+ * Returns an empty array if nothing is selected (= show everything).
+ *
+ * @return int[]
  */
-function get_user_cornerlabels_with_added_default_value(): array {
-    $cornerlabels = \Opehuone_user_settings_reader::get_user_settings_key('cornerlabels');
+function get_user_cornerlabels(): array {
+	$cornerlabels = \Opehuone_user_settings_reader::get_user_settings_key( 'cornerlabels' );
 
-    if ( ! is_array( $cornerlabels ) ) {
-        $cornerlabels = $cornerlabels ? [(string) $cornerlabels] : [];
-    }
+	if ( ! is_array( $cornerlabels ) ) {
+		$cornerlabels = $cornerlabels ? [ $cornerlabels ] : [];
+	}
 
-    $default_term_id = (string) get_field('oppiaste_term_default', 'option');
+	// Keep only numeric values: drops "undefined", "" etc.
+	$cornerlabels = array_filter( $cornerlabels, 'is_numeric' );
+	$cornerlabels = array_filter( array_map( 'intval', $cornerlabels ) );
 
-    if ($default_term_id !== '') {
-        $cornerlabels[] = $default_term_id;
-        $cornerlabels = array_unique($cornerlabels);
-    }
+	if ( empty( $cornerlabels ) ) {
+		return [];
+	}
 
-    return $cornerlabels;
+	// Drop term IDs that no longer exist (e.g. the removed "Kaikille yhteinen" term).
+	$existing = get_terms(
+		[
+			'taxonomy'   => 'cornerlabels',
+			'include'    => $cornerlabels,
+			'fields'     => 'ids',
+			'hide_empty' => false,
+		]
+	);
+
+	if ( is_wp_error( $existing ) ) {
+		return [];
+	}
+
+	return array_values( array_map( 'intval', $existing ) );
 }
 
 
@@ -341,31 +359,17 @@ function display_sticky_and_regular_posts( int $sticky_count, WP_Query | null $s
 }
 
 /**
- * Fetch all cornerlabels, but filter out the default value (Kaikille yhteinen)
+ * Fetch all cornerlabels.
  *
- * @return array
+ * @return WP_Term[]
  */
-function get_cornerlabels_without_default_value(): array {
+function get_all_cornerlabels(): array {
     $terms = get_terms( [
         'taxonomy'   => 'cornerlabels',
         'hide_empty' => false,
     ] );
 
-    if ( is_wp_error( $terms ) ) {
-        return [];
-    }
-
-    // Get "Kaikille yhteinen" term id from Opehuone settings ACF field
-    $default_term_id = get_field( 'oppiaste_term_default', 'option' );
-
-    if ( empty( $default_term_id) ) {
-        return $terms;
-    }
-
-    // Remove the term "Kaikille yhteinen" and return the cornerlabels
-    return array_filter($terms, function($term) use ($default_term_id) {
-        return $term->term_id !== $default_term_id;
-    });
+    return is_wp_error( $terms ) ? [] : $terms;
 }
 
 /**
@@ -406,7 +410,7 @@ function get_post_archive_query( $isAjax = false ): WP_Query {
         $values = get_URL_parameter_values($filter, $isAjax);
 
         if ( ! $isAjax && $filter === 'cornerlabels' && empty( $values ) ) {
-            $values = get_user_cornerlabels_with_added_default_value();
+            $values = get_user_cornerlabels();
         }
 
         // Sanitize term IDs (convert to integers)

@@ -49,8 +49,8 @@ const handleCheckboxChange = (form, target) => {
 	const currentPageId =
 		document.querySelector('article.content')?.dataset.currentPageId;
 
-	// When no checkboxes are selected, restore original sidebar
-	if (checkedValues.length === 0) {
+	// When no checkboxes are selected are selected on the Pedagogiikka page, restore original sidebar
+	if (checkedValues.length === 0 && toTarget === 'pages') {
 		console.log('Ei valintoja, palautetaan alkuperäinen valikko');
 
 		fetch(window.location.href)
