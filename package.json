@@ -29,5 +29,9 @@
 		"@10up/block-components": "^1.19.2",
 		"@findkit/ui": "^1.6.1",
 		"hamburgers": "^1.2.1"
+	},
+	"overrides": {
+		"cross-spawn": "7.1.0",
+		"websocket-driver": "^0.8.0"
 	}
 }
