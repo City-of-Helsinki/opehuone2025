@@ -1,8 +1,8 @@
 <?php
 use function \Opehuone\TemplateFunctions\display_sticky_and_regular_posts;
-use function \Opehuone\TemplateFunctions\get_user_cornerlabels_with_added_default_value;
+use function \Opehuone\TemplateFunctions\get_user_cornerlabels;
 
-$cornerlabels = get_user_cornerlabels_with_added_default_value();
+$cornerlabels = get_user_cornerlabels();
 
 $user_favs = \Opehuone\Utils\get_user_favs();
 $max_posts = 8;
