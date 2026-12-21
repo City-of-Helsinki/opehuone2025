@@ -40,23 +40,47 @@ const toggler = document.querySelector('.edit-tools-toggler');
 const modal = document.querySelector('#edit-tools-modal');
 const closeBtn = modal?.querySelector('.close');
 
-toggler?.addEventListener('click', () => {
-	modal.classList.add('is-visible');
-});
+// True when the user has changed the order/rows and not saved yet
+let hasUnsavedChanges = false;
 
-if (closeBtn) {
-	closeBtn.addEventListener('click', () => {
-		modal.classList.remove('is-visible');
-		enableSubmitButton();
-	});
-}
+// "Snapshot" of the lists when the modal was opened
+let savedState = null;
+
+const snapshotLists = () => {
+	savedState = {
+		active: jQuery('#active-tools').html(),
+		inactive: jQuery('#inactive-tools').html(),
+	};
+};
+
+const restoreLists = () => {
+	if (!savedState) return;
+	jQuery('#active-tools').html(savedState.active);
+	jQuery('#inactive-tools').html(savedState.inactive);
+	initSortable();
+};
+
+const openModal = () => {
+	hasUnsavedChanges = false;
+	snapshotLists();
+	setSubmitDisabled('Ei tallennettavia muutoksia');
+	modal.classList.add('is-visible');
+};
+
+const closeModal = () => {
+	if (hasUnsavedChanges) {
+		if (!confirm('Poistu tallentamatta muutoksia?')) return;
+		restoreLists(); // discard the unsaved order
+	}
+	hasUnsavedChanges = false;
+	modal.classList.remove('is-visible');
+};
+
+toggler?.addEventListener('click', openModal);
+closeBtn?.addEventListener('click', closeModal);
 
 modal?.addEventListener('click', (event) => {
-	// If the click is directly on the backdrop (not inside the dialog)
-	if (event.target === modal) {
-		modal.classList.remove('is-visible');
-		enableSubmitButton();
-	}
+	if (event.target === modal) closeModal();
 });
 
 export const saveOwnTools = () => {
@@ -95,8 +119,11 @@ export const saveOwnTools = () => {
 					// Reinitialize the toggler, form submit button and sortable after updating the HTML
 					togglerDefaults();
 					updateActiveEmptyState();
-					disableSubmitButton(); // "Muutokset tallennettu"
+					hasUnsavedChanges = false;
+					setSubmitDisabled('Muutokset tallennettu');
 					initSortable();
+				} else {
+					submitButton.text('Tallennus epäonnistui, yritä uudelleen');
 				}
 			},
 			error: function () {
@@ -111,18 +138,21 @@ export const saveOwnTools = () => {
 const submitButton = jQuery('#edit-tools-form button[type="submit"]');
 
 // Check submit button state
-const disableSubmitButton = () => {
+const setSubmitDisabled = (text) => {
 	submitButton.prop('disabled', true);
 	submitButton.addClass('is-disabled');
-	submitButton.text('Muutokset tallennettu');
+	submitButton.text(text);
 };
 
 const enableSubmitButton = () => {
-	if (submitButton.hasClass('is-disabled')) {
-		submitButton.prop('disabled', false);
-		submitButton.removeClass('is-disabled');
-		submitButton.text('Tallenna muutokset');
-	}
+	submitButton.prop('disabled', false);
+	submitButton.removeClass('is-disabled');
+	submitButton.text('Tallenna muutokset');
+};
+
+const markUnsaved = () => {
+	hasUnsavedChanges = true;
+	enableSubmitButton();
 };
 
 // Show/hide the "no default tools" notice based on the active row
@@ -159,7 +189,7 @@ const initSortable = () => {
 	const markChanged = (evt) => {
 		// Ignore drops that ended where they started
 		if (evt.from === evt.to && evt.oldIndex === evt.newIndex) return;
-		enableSubmitButton();
+		markUnsaved();
 	};
 
 	if (!activeSortableServices || !inactiveSortableServices) {
