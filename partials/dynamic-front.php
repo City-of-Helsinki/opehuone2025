@@ -4,8 +4,11 @@
 	<div class="opehuone-grid">
 		<main>
 			<?php
-            // get_template_part('partials/components/services');
-            // get_template_part( 'partials/modals/add-new-service');
+			/**
+			 * TEMPORARY DEV ONLY: comment (or remove) first two template parts after test at dev environment!
+			 */
+            get_template_part( 'partials/components/services'); // Remove after test!
+            get_template_part( 'partials/modals/add-new-service'); // Remove after test!
 			get_template_part( 'partials/components/tools' );
             get_template_part( 'partials/modals/edit-tools' );
 			get_template_part( 'partials/front-page-news' );

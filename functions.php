@@ -205,3 +205,39 @@ function opehuone_remove_thumbnail_support( $current_screen ) {
     }
 }
 add_action( 'current_screen', 'opehuone_remove_thumbnail_support' );
+
+/**
+ * TEMPORARY DEV ONLY: reset legacy service migration for the current user.
+ * Visit /wp-admin/?reset_migration_dev=1 as a logged-in administrator.
+ */
+add_action( 'admin_init', function () {
+
+	if ( ! isset( $_GET['reset_migration_dev'] ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+    $host = home_url();
+    if ( false === strpos( $host, 'opehuone.dev.hel.ninja' ) && false === strpos( $host, 'opehuone.local' ) ) {
+        wp_die( 'Vain devissä tai localissa.' );
+    }
+
+	$user_id = get_current_user_id();
+
+	// 1. Remove the migration flag
+	delete_user_meta( $user_id, 'user_opehuone_services_migrated' );
+
+	// 2. Remove only migrated links (legacy = true); the user's own links stay
+	$own = \User_settings::get_user_own_links( $user_id );
+
+	if ( is_array( $own ) && ! empty( $own['added_custom_links'] ) ) {
+		$own['added_custom_links'] = array_values( array_filter(
+			$own['added_custom_links'],
+			function ( $row ) {
+				return empty( $row['legacy'] );
+			}
+		) );
+		update_user_meta( $user_id, 'user_opehuone_own_links', $own );
+	}
+
+	wp_die( 'Palveluiden migraatio nollattu käyttäjälle ' . (int) $user_id . '. Lataa nyt etusivu uudelleen nähdäksesi siirtyneet palvelut.' );
+} );
