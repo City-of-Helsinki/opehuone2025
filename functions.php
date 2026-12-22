@@ -208,11 +208,11 @@ add_action( 'current_screen', 'opehuone_remove_thumbnail_support' );
 
 /**
  * TEMPORARY DEV ONLY: reset legacy service migration for the current user.
- * Visit /wp-admin/?reset_migration_dev=1 as a logged-in administrator.
+ * Visit /wp-admin/?reset_migration_dev=1 as a logged-in users.
  */
 add_action( 'admin_init', function () {
 
-	if ( ! isset( $_GET['reset_migration_dev'] ) || ! current_user_can( 'manage_options' ) ) {
+	if ( ! isset( $_GET['reset_migration_dev'] ) || ! is_user_logged_in() ) {
 		return;
 	}
 
