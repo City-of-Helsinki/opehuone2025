@@ -132,8 +132,14 @@ class User_settings {
 		return $items;
 	}
 
-	// Get all links for user (default and custom added), sorted alphabetically. Used by the links-box template partial.
-    public static function get_sorted_links_for_user( $user_id ) {
+	/**
+	 * Get links for user, sorted alphabetically. Used by the links-box template partial.
+	 *
+	 * @param int    $user_id User ID.
+	 * @param string $type    Which links to return: 'all' (default), 'default' or 'custom'.
+	 * @return array[]
+	 */
+	public static function get_sorted_links_for_user( $user_id, $type = 'all' ) {
 		$own_links = self::get_user_own_links( $user_id );
 
 		// Fallback to empty set if no data
@@ -144,31 +150,24 @@ class User_settings {
 			);
 		}
 
-		// Get pre-selected default term based on oppiaste-checker value or fallback to ACF options
-		$user_term_ids = (array) ( Oppiaste_checker::get_oppiaste_options_term_value() ?: array() );
-		$user_term_ids = array_values( array_filter( array_map( 'intval', $user_term_ids ) ) );
-
-		// ACF options ONLY if user has no terms
-		$default_term_ids = array();
-		if ( empty( $user_term_ids ) ) {
-			$raw = get_field( 'oppiaste_term_default', 'option' );
-			$raw = is_array( $raw ) ? $raw : ( $raw ? array( $raw ) : array() );
-			foreach ( $raw as $t ) {
-				$default_term_ids[] = ( $t instanceof \WP_Term ) ? (int) $t->term_id : (int) $t;
-			}
-			$default_term_ids = array_values( array_filter( $default_term_ids ) );
-		}
-
-		$link_terms = ! empty( $user_term_ids ) ? $user_term_ids : $default_term_ids;
+		$include_default = in_array( $type, array( 'all', 'default' ), true );
+		$include_custom  = in_array( $type, array( 'all', 'custom' ), true );
 
 		$all_links = array();
 
-		// Default query
-		if ( ! empty( $link_terms ) ) {
+		// Default links
+		if ( $include_default ) {
+			// Terms based on user's education level (empty = no filtering)
+			$link_terms = (array) ( Oppiaste_checker::get_oppiaste_options_term_value() ?: array() );
+			$link_terms = array_values( array_filter( array_map( 'intval', $link_terms ) ) );
+
 			$args = array(
 				'post_type'      => 'links',
 				'posts_per_page' => -1,
-				'tax_query'      => array(
+			);
+
+			if ( ! empty( $link_terms ) ) {
+				$args['tax_query'] = array(
 					array(
 						'taxonomy'         => 'cornerlabels',
 						'field'            => 'term_id',
@@ -176,8 +175,8 @@ class User_settings {
 						'operator'         => 'IN',
 						'include_children' => false,
 					),
-				),
-			);
+				);
+			}
 
 			$query = new \WP_Query( $args );
 
@@ -194,9 +193,10 @@ class User_settings {
 					}
 
 					$all_links[] = array(
-						'title' => $title,
-						'url'   => $url,
-						'type'  => 'default',
+						'title'  => $title,
+						'url'    => $url,
+						'type'   => 'default',
+						'legacy' => false,
 					);
 				}
 			}
@@ -204,12 +204,15 @@ class User_settings {
 		}
 
 		// User-added custom links
-		foreach ( $own_links['added_custom_links'] as $row ) {
-			$all_links[] = array(
-				'title' => $row['url_name'],
-				'url'   => $row['url'],
-				'type'  => 'custom',
-			);
+		if ( $include_custom ) {
+			foreach ( $own_links['added_custom_links'] as $row ) {
+				$all_links[] = array(
+					'title'  => $row['url_name'],
+					'url'    => $row['url'],
+					'type'   => 'custom',
+					'legacy' => ! empty( $row['legacy'] ), // marks migrated links
+				);
+			}
 		}
 
 		// Order alphabetically
@@ -218,5 +221,104 @@ class User_settings {
 		});
 
 		return $all_links;
+	}
+
+	/**
+	 * One-time migration: copy a user's legacy own services (from user_own_services table) into custom_links (that are used at links-box.php).
+	 * Runs once per user!
+	 *
+	 * @param int $user_id User ID.
+	 */
+	public static function maybe_migrate_legacy_services( $user_id ) {
+		global $wpdb;
+
+		$user_id  = (int) $user_id;
+		$flag_key = 'user_opehuone_services_migrated';
+
+		if ( ! $user_id || get_user_meta( $user_id, $flag_key, true ) ) {
+			return;
+		}
+
+		$table = $wpdb->prefix . 'user_own_services';
+
+		// Table may not exist on every environment. esc_like because "_" is a wildcard in LIKE.
+		$like = $wpdb->esc_like( $table );
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) ) !== $table ) {
+			update_user_meta( $user_id, $flag_key, time() );
+			return;
+		}
+
+		$wpdb->last_error = '';
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT service_name, service_url FROM `$table` WHERE user_id = %d ORDER BY id ASC",
+				$user_id
+			)
+		);
+
+		// get_results() returns an empty array on error, so check last_error.
+		// Do not set the flag, try again on next load.
+		if ( '' !== $wpdb->last_error ) {
+			return;
+		}
+
+		$own_links = self::get_user_own_links( $user_id );
+		if ( ! is_array( $own_links ) ) {
+			$own_links = array(
+				'removed_default_urls' => array(),
+				'added_custom_links'   => array(),
+			);
+		}
+		if ( ! isset( $own_links['added_custom_links'] ) || ! is_array( $own_links['added_custom_links'] ) ) {
+			$own_links['added_custom_links'] = array();
+		}
+
+		$normalize = function ( $u ) {
+			return untrailingslashit( rawurldecode( trim( html_entity_decode( (string) $u, ENT_QUOTES ) ) ) );
+		};
+
+		// URLs already in the user's own links
+		$seen = array();
+		foreach ( $own_links['added_custom_links'] as $row ) {
+			$seen[ $normalize( $row['url'] ?? '' ) ] = true;
+		}
+
+		$added = 0;
+
+		foreach ( (array) $rows as $row ) {
+			$name = mb_substr( sanitize_text_field( $row->service_name ), 0, 50 );
+			$url  = esc_url_raw( trim( (string) $row->service_url ) );
+
+			if ( '' === $name || '' === $url ) {
+				continue;
+			}
+
+			$key = $normalize( $url );
+			if ( isset( $seen[ $key ] ) ) {
+				continue; // same URL already exists (also covers duplicates inside legacy rows)
+			}
+			$seen[ $key ] = true;
+
+			$own_links['added_custom_links'][] = array(
+				'url_name' => $name,
+				'url'      => $url,
+				'legacy'   => true,
+			);
+			$added++;
+		}
+
+		if ( $added > 0 ) {
+			$saved = update_user_meta( $user_id, 'user_opehuone_own_links', $own_links );
+
+			// update_user_meta() returns false on failure (or if the value is unchanged,
+			// which cannot happen here because we just added rows). Retry on next load.
+			if ( false === $saved ) {
+				return;
+			}
+		}
+
+		// Flag only after a successful save
+		update_user_meta( $user_id, $flag_key, time() );
 	}
 }

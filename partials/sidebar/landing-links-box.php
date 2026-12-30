@@ -7,7 +7,7 @@ $header = get_field('links_header');
 $description = get_field('links_description');
 
 ?>
-<div class="sidebar-box sidebar-box--fog-light side-links-list-box">
+<div class="sidebar-box sidebar-box--fog-light side-links-list-box open-sidebar-box">
 	
 	<?php if ( !empty( $header ) ) : ?>
 		<h3 class="sidebar-box__sub-title">

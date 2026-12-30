@@ -2,6 +2,10 @@
 
 use function \Opehuone\Helpers\the_svg;
 
+$box_id     = 'break-corner-box';
+$open_boxes = is_user_logged_in() ? (array) get_user_meta( get_current_user_id(), 'open_accordions', true ) : array();
+$is_open    = in_array( $box_id, $open_boxes, true );
+
 // Fetch concentration CPT posts
 $query_args = [
 'post_type'      => 'concentration',
@@ -22,7 +26,32 @@ if ( ! $query->have_posts() ) {
 ?>
 
 <div class="break-corner-box sidebar-box sidebar-box--coat-of-arms-light">
-    <h3 class="sidebar-box__sub-title"><?php esc_html_e( 'Taukonurkka', 'helsinki-universal' ); ?></h3>
+
+	<h3 class="sidebar-box__sub-title">
+		<button 
+			class="sidebar-box__accordion-button<?php echo $is_open ? ' open' : ''; ?>"
+			type="button"
+			id="<?php echo esc_attr( $box_id ); ?>-button"
+			data-box-id="<?php echo esc_attr( $box_id ); ?>"
+			aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>"
+			aria-controls="<?php echo esc_attr( $box_id ); ?>-opener">
+
+			<span class="sidebar-box__accordion-button-title">
+                <?php esc_html_e( 'Taukonurkka', 'helsinki-universal' ); ?>
+			</span>
+
+			<span class="sidebar-box__accordion-button__chevron-down-svg">
+				<?php the_svg('icons/angle-down') ?>
+			</span>
+			
+			<span class="sidebar-box__accordion-button__chevron-up-svg">
+				<?php the_svg('icons/angle-up') ?>
+			</span>
+		</button>
+	</h3>
+
+    <div class="sidebar-box-opener" id="<?php echo esc_attr( $box_id ); ?>-opener" style="display: <?php echo $is_open ? 'block' : 'none'; ?>;">
+
     <button class="break-corner-box__button actions-wrapper__list-item--concentration">
         <div class="break-corner-box__button-face-svg">
             <?php the_svg('icons/face') ?>

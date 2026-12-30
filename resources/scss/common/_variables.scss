@@ -37,3 +37,9 @@ $all-post-tag-theme-colors: (
 	summer: var(--color-summer-medium-light),
 	tram: var(--color-tram-medium-light),
 );
+
+// Home page padding/gap spacing variable + light gray color for background
+:root {
+	--home-spacing: 20px;
+	--home-bg-color: #f2f2f2;
+}

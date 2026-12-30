@@ -26,7 +26,7 @@ function displayBannerWaveLineSvg(): void {
  * @return void
  */
 function displayHeroAngledKorosSvg(): void {
-    echo '<div class="hero-angled-koros" style="--koros-height:85px; --hero-height:300px; --hero-width:100%; height: var(--hero-height); max-width: 100%; overflow: hidden; position: absolute; left: 35%; z-index: 1; width: var(--hero-width);">
+    echo '<div class="hero-angled-koros" style="--koros-height:85px; --hero-height:300px; --hero-width:100%; height: var(--hero-height); max-width: 100%; overflow: hidden; position: absolute; left: calc(35% - 1px); z-index: 1; width: var(--hero-width);">
         <div class="hero-angled-koros-inner"style="clip-path: polygon(0 0, var(--hero-height) 0, 0 100%, 0% 100%); height: 100%;"></div>
             <div class="hds-koros hds-koros--135deg hds-custom-koros" style="left: calc(-1 * var(--koros-height)); position: absolute; top: var(--koros-height); transform-origin: center center; width: calc(2 * var(--hero-height)); transform: rotate(135deg) translateZ(0px);">
                 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="100%" height="85">
@@ -166,6 +166,10 @@ function get_training_posts_query( $isAjax = false ): WP_Query {
     foreach( $filters as $filter ) {
         $values = get_URL_parameter_values($filter, $isAjax);
 
+        if ( ! $isAjax && $filter === 'cornerlabels' && empty( $values ) ) {
+            $values = get_user_cornerlabels();
+        }
+
         if ( ! empty( $values ) ) {
             $tax_query[] = [
                 'taxonomy' => $filter,
@@ -220,6 +224,11 @@ function get_URL_parameter_values(string $filter, mixed $isAjax): mixed {
 }
 
 function display_time_until_holidays(): void {
+
+    if ( hide_holiday_counter( 'profile-opener' ) ) {
+        return;
+    }
+    
     $holidays = [
         'autumn'   => 'Aikaa syyslomaan',
         'christmas'=> 'Aikaa joululomaan',
@@ -254,23 +263,41 @@ function display_time_until_holidays(): void {
 
 
 /**
- * @return array
+ * Returns the user's selected cornerlabel term IDs.
+ * Returns an empty array if nothing is selected (= show everything).
+ *
+ * @return int[]
  */
-function get_user_cornerlabels_with_added_default_value(): array {
-    $cornerlabels = \Opehuone_user_settings_reader::get_user_settings_key('cornerlabels');
+function get_user_cornerlabels(): array {
+	$cornerlabels = \Opehuone_user_settings_reader::get_user_settings_key( 'cornerlabels' );
 
-    if ( ! is_array( $cornerlabels ) ) {
-        $cornerlabels = $cornerlabels ? [(string) $cornerlabels] : [];
-    }
+	if ( ! is_array( $cornerlabels ) ) {
+		$cornerlabels = $cornerlabels ? [ $cornerlabels ] : [];
+	}
 
-    $default_term_id = (string) get_field('oppiaste_term_default', 'option');
+	// Keep only numeric values: drops "undefined", "" etc.
+	$cornerlabels = array_filter( $cornerlabels, 'is_numeric' );
+	$cornerlabels = array_filter( array_map( 'intval', $cornerlabels ) );
 
-    if ($default_term_id !== '') {
-        $cornerlabels[] = $default_term_id;
-        $cornerlabels = array_unique($cornerlabels);
-    }
+	if ( empty( $cornerlabels ) ) {
+		return [];
+	}
 
-    return $cornerlabels;
+	// Drop term IDs that no longer exist (e.g. the removed "Kaikille yhteinen" term).
+	$existing = get_terms(
+		[
+			'taxonomy'   => 'cornerlabels',
+			'include'    => $cornerlabels,
+			'fields'     => 'ids',
+			'hide_empty' => false,
+		]
+	);
+
+	if ( is_wp_error( $existing ) ) {
+		return [];
+	}
+
+	return array_values( array_map( 'intval', $existing ) );
 }
 
 
@@ -332,31 +359,17 @@ function display_sticky_and_regular_posts( int $sticky_count, WP_Query | null $s
 }
 
 /**
- * Fetch all cornerlabels, but filter out the default value (Kaikille yhteinen)
+ * Fetch all cornerlabels.
  *
- * @return array
+ * @return WP_Term[]
  */
-function get_cornerlabels_without_default_value(): array {
+function get_all_cornerlabels(): array {
     $terms = get_terms( [
         'taxonomy'   => 'cornerlabels',
         'hide_empty' => false,
     ] );
 
-    if ( is_wp_error( $terms ) ) {
-        return [];
-    }
-
-    // Get "Kaikille yhteinen" term id from Opehuone settings ACF field
-    $default_term_id = get_field( 'oppiaste_term_default', 'option' );
-
-    if ( empty( $default_term_id) ) {
-        return $terms;
-    }
-
-    // Remove the term "Kaikille yhteinen" and return the cornerlabels
-    return array_filter($terms, function($term) use ($default_term_id) {
-        return $term->term_id !== $default_term_id;
-    });
+    return is_wp_error( $terms ) ? [] : $terms;
 }
 
 /**
@@ -395,6 +408,11 @@ function get_post_archive_query( $isAjax = false ): WP_Query {
 
     foreach ( $filters as $filter ) {
         $values = get_URL_parameter_values($filter, $isAjax);
+
+        if ( ! $isAjax && $filter === 'cornerlabels' && empty( $values ) ) {
+            $values = get_user_cornerlabels();
+        }
+
         // Sanitize term IDs (convert to integers)
         if ( ! empty( $values ) ) {
             $tax_query[] = [
@@ -495,6 +513,55 @@ function display_archive_multi_select_filters( $filters ): void {
     }
 }
 
+function display_archive_multi_select_checkbox_filters( $filters, $user_cornerlabels ): void {
+    foreach ( $filters as $filter ) {
+        ?>
+        <div class="posts-archive__single-filter single-filter__checkboxes-row">
+            <label for="posts-archive-<?php echo esc_attr( $filter['taxonomy'] ); ?>"
+                   class="posts-archive__filter-label">
+                <?php echo esc_html( $filter['name'] ); ?>
+            </label>
+            <div class="checkbox-filter__checkboxes-wrapper <?php echo esc_html( strtolower($filter['name']) ); ?>">
+                <?php
+                $terms = get_terms( [
+                    'taxonomy'   => $filter['taxonomy'],
+                    'orderby' => 'term_order', 
+                    'hide_empty' => true,
+                ] );
+
+                if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+                    foreach ( $terms as $term ) {
+                        if ( $term->parent == 0 ) {
+                        ?>
+                        <label class="checkbox-filter__checkbox-label">
+                            <input type="checkbox" class="checkbox-filter__checkbox-input"
+                                    name="<?php echo esc_attr( $filter['taxonomy'] ); ?>[]"
+                                    value="<?php echo esc_attr( $term->term_id ); ?>" <?php echo in_array( $term->term_id, $user_cornerlabels ) ? ' checked' : ''; ?>>
+                            <?php echo esc_html( $term->name ); ?>
+                        </label>
+                            <?php
+                            foreach ( $terms as $child_term ) {
+                                if ( $child_term->parent == $term->term_id ) {
+                                    ?>
+                                    <label class="checkbox-filter__checkbox-label checkbox-filter__checkbox-label--child">
+                                        <input type="checkbox" class="checkbox-filter__checkbox-input"
+                                            name="<?php echo esc_attr( $filter['taxonomy'] ); ?>[]"
+                                            value="<?php echo esc_attr( $child_term->term_id ); ?>" <?php echo in_array( $child_term->term_id, $user_cornerlabels ) ? ' checked' : ''; ?>>
+                                        <?php echo esc_html( $child_term->name ); ?>
+                                    </label>
+                                    <?php
+                                }
+                            }
+                        }
+                    }
+                }
+                ?>
+            </div>
+        </div>
+        <?php
+    }
+}
+
 function display_load_more_button( $found_posts, $offset ): void {
     ?>
     <div class="posts-archive__load-more-wrapper">
@@ -507,25 +574,41 @@ function display_load_more_button( $found_posts, $offset ): void {
 <?php
 }
 
-// Set default page template (page-with-sidemenu) for new pages created by editor role
-add_action('save_post_page', function ($post_id, $post, $update) {
+/**
+ * Check if the holiday counter should be hidden based on ACF options (user cornerlabels and/or elements/templates)
+ * Template names are atm: date-box, profile-opener and user-settings
+ * 
+ * @param string $template Elements name that is used to check visibility
+ * @return bool true = hide, false = show
+ */
+function hide_holiday_counter( string|null $template = null ): bool {
+    $hide_counter_from_cornerlabels = get_field( 'hide_counter_from_cornerlabels', 'option' );
+    $hide_counter_from_elements     = get_field( 'hide_counter_from_elements', 'option' );
+    $user_cornerlabels              = \Opehuone_user_settings_reader::get_user_settings_key('cornerlabels');
 
-    // Only set for new pages 
-    if ( $update ) {
-        return;
+    // 1. Check if user doesn't have any cornerlabels --> hide counter from everywhere.
+    $user_cornerlabels = array_diff( (array) $user_cornerlabels, [ 'undefined', '' ] );
+    if ( empty( $user_cornerlabels ) ) {
+        return true; // hide holiday counter
     }
 
-    // Only for editor (päätoimittaja) user role
-    if ( ! current_user_can( 'editor' ) ) {
-        return;
+    // 2. Check for cornerlabels visibility based on user settings and ACF options
+    if ( ! empty( $hide_counter_from_cornerlabels ) && ! empty( $user_cornerlabels ) ) {
+        $hide_counter_from_cornerlabels = array_map( 'intval', $hide_counter_from_cornerlabels );
+        $user_cornerlabels              = array_map( 'intval', $user_cornerlabels );
+        foreach ( $user_cornerlabels as $user_cornerlabel ) {
+            if ( in_array( $user_cornerlabel, $hide_counter_from_cornerlabels, true ) ) {
+                return true; // hide holiday counter
+            }
+        }
     }
 
-    $default_template = 'custom-templates/with-sidemenu.php';
-
-    if ( locate_template( $default_template ) === '' ) {
-        return;
+    // 3. Check for elements/templates visibility based on ACF options
+    if ( ! empty( $hide_counter_from_elements ) && ! empty( $template ) ) {
+        if ( in_array( $template, $hide_counter_from_elements, true ) ) {
+            return true; // hide holiday counter
+        }
     }
 
-    update_post_meta( $post_id, '_wp_page_template', $default_template) ;
-
-}, 10, 3);
+    return false; // show holiday counter
+}

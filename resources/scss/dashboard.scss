@@ -1,0 +1,165 @@
+// Globals
+.opehuone-widgets {
+	.info-message {
+		padding: 15px;
+	}
+
+	ul {
+		list-style: disc;
+		margin: 0;
+		padding-left: 25px;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+
+		thead {
+			tr {
+				th {
+					padding: 15px;
+					text-align: left;
+				}
+			}
+		}
+		tbody {
+			tr:nth-child(odd) {
+				background-color: #f7f7f8;
+			}
+			td {
+				padding: 15px;
+			}
+			.col-date {
+				width: 100px;
+			}
+		}
+	}
+}
+
+// Welcome widget
+#opehuone-welcome {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+
+	.left-block {
+		img {
+			width: 150px;
+			height: 150px;
+			object-fit: contain;
+		}
+	}
+}
+
+// Instructions widget
+#opehuone-instructions {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+
+	.right-block {
+		img {
+			width: 150px;
+			height: 150px;
+			object-fit: contain;
+			position: absolute;
+			bottom: 0;
+			right: 10px;
+		}
+	}
+}
+
+#opehuone_own_pages,
+#opehuone_own_posts,
+#opehuone_latest_trainings {
+	.inside {
+		padding: 0;
+		margin: 0;
+	}
+}
+
+// Styles for poikkeusilmoitukset options page
+.toplevel_page_poikkeusilmoitukset-asetukset {
+	.acf-field-message {
+		.acf-label {
+			font-size: 1.5rem;
+		}
+		p {
+			margin-top: 0;
+			margin-bottom: 1em;
+		}
+		ul {
+			margin-top: 0;
+			margin-bottom: 1em;
+			padding-left: 24px;
+			list-style-type: disc;
+		}
+		li {
+			margin-bottom: 0.8em;
+		}
+		.badge-ilmoitus {
+			color: #ffffff;
+			background-color: blue;
+			padding: 2px 4px;
+		}
+		.badge-huomio {
+			color: #000000;
+			background-color: yellow;
+			padding: 2px 4px;
+		}
+		.badge-varoitus {
+			color: #ffffff;
+			background-color: red;
+			padding: 2px 4px;
+		}
+	}
+	.acf-postbox {
+		.acf-field-repeater {
+			.acf-table {
+				.acf-row {
+					td {
+						border-bottom: 8px solid #1e1e1e;
+						background-color: #f7f7f8;
+					}
+					&:nth-child(even) {
+						td {
+							background-color: #fff;
+						}
+					}
+				}
+				.acf-row {
+					.acf-row-handle {
+						vertical-align: top !important;
+
+						.acf-row-number {
+							font-size: 2rem;
+							font-weight: bold;
+							color: #000;
+
+							&::after {
+								content: ".";
+							}
+						}
+					}
+					.acf-field[data-name="service_notice_type"] {
+						.acf-input {
+							.select2-selection__rendered {
+								span {
+									font-weight: 500;
+								}
+								&[title="Ilmoitus (käyttäjä voi sulkea)"] {
+									background-color: #e5eff8;
+								}
+								&[title="Huomio (käyttäjä voi sulkea)"] {
+									background-color: #fff4b4;
+								}
+								&[title="Varoitus (käyttäjä ei voi sulkea)"] {
+									background-color: #f6e2e6;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

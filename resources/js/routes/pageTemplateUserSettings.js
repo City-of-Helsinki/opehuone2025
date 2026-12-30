@@ -37,7 +37,9 @@ export default {
 				body: new URLSearchParams({
 					action: 'update_user_settings',
 					userId: T.userId,
-					cornerLabels: serializedData['cornerlabels[]'],
+					cornerLabels: (serializedData['cornerlabels[]'] || []).join(
+						','
+					),
 					nonce: T.opehuoneNonce,
 				}),
 			})

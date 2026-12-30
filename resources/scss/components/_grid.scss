@@ -4,9 +4,9 @@
 	gap: var(--opehuone--spacing--normal);
 	width: 100%;
 
-    > * {
-      min-width: 0;
-    }
+	> * {
+		min-width: 0;
+	}
 
 	&.opehuone-grid--reversed {
 		@include media-breakpoint-up(lg) {
@@ -16,5 +16,11 @@
 
 	@include media-breakpoint-up(lg) {
 		grid-template-columns: 1fr 360px;
+	}
+}
+
+.dynamic-front {
+	.opehuone-grid {
+		gap: var(--home-spacing);
 	}
 }

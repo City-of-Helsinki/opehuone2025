@@ -3,6 +3,7 @@
 		@include create-button(true, "#00000", "#FFFFFF");
 		background-color: #ffffff;
 		padding-left: rem(18px);
+		border: 2px solid #000;
 
 		&.actions-wrapper__list-item--wikipedia {
 			margin-top: 1.5rem;

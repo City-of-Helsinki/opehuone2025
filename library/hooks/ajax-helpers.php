@@ -64,6 +64,12 @@ function ajax_update_user_oppiaste_settings() {
 
 add_action( 'wp_ajax_update_users_oppiaste_settings', __NAMESPACE__ . '\\ajax_update_user_oppiaste_settings' );
 
+function get_user_favorites_box_markup() {
+	ob_start();
+	get_template_part( 'partials/sidebar/user-favs-content' );
+	return ob_get_clean();
+}
+
 /**
  * Add post to favs
  */
@@ -85,7 +91,11 @@ function ajax_favs_add() {
 		update_user_meta( $user_id, 'opehuone_favs', $posts );
 	}
 
-	wp_send_json_success( [ 'message' => 'suosikki lisätty', 'postID' => $post_id ] );
+	wp_send_json_success( [
+		'message'           => 'suosikki lisätty',
+		'postID'            => $post_id,
+		'favoritesBoxMarkup' => get_user_favorites_box_markup(),
+	] );
 }
 
 add_action( 'wp_ajax_favs_add', __NAMESPACE__ . '\\ajax_favs_add' );
@@ -113,10 +123,34 @@ function ajax_favs_remove() {
 
 	update_user_meta( $user_id, 'opehuone_favs', $new_array );
 
-	wp_send_json_success( [ 'message' => 'Suosikki poistettu', 'postID' => $post_id ] );
+	wp_send_json_success( [
+		'message'           => 'Suosikki poistettu',
+		'postID'            => $post_id,
+		'favoritesBoxMarkup' => get_user_favorites_box_markup(),
+	] );
 }
 
 add_action( 'wp_ajax_favs_remove', __NAMESPACE__ . '\\ajax_favs_remove' );
+
+/**
+ * Update user favs list order
+ */
+function ajax_favs_update_order() {
+	verify_logged_in_request( $_POST['nonce'] );
+
+	$new_order = json_decode(stripslashes($_POST['newOrder']), true);
+	$user_id   = $_POST['userId'];
+
+	if ( !is_array( $new_order ) ) {
+		wp_send_json_error('Virheellinen data');
+	}
+
+	update_user_meta( $user_id, 'opehuone_favs', $new_order );
+
+	wp_send_json_success( [ 'message' => 'Suosikkien järjestys päivitetty', 'newOrder' => $new_order ] );
+}
+
+add_action( 'wp_ajax_favs_update_order', __NAMESPACE__ . '\\ajax_favs_update_order' );
 
 /**
  * Update tutor page schools
@@ -227,9 +261,12 @@ function ajax_update_user_settings() {
 
 	$user_id = $_POST['userId'];
 
-	// WP sets array from javascript to comma separated string
-	// So changing that to array
-	$cornerlabels = explode( ',', $_POST['cornerLabels'] );
+	$raw          = isset( $_POST['cornerLabels'] ) ? wp_unslash( $_POST['cornerLabels'] ) : '';
+	$cornerlabels = array_values(
+		array_filter(
+			array_map( 'absint', explode( ',', $raw ) )
+		)
+	);
 
 	$new_data = [
 		'what_to_show_categories' => [
@@ -327,10 +364,8 @@ function ajax_remove_custom_link() {
 			continue;
 		}
 
-		$new_custom_links_array[] = [
-			'url'      => $link['url'],
-			'url_name' => $link['url_name'],
-		];
+		// Keep the row as is (including the "legacy" flag)
+		$new_custom_links_array[] = $link;
 	}
 
 	$new_meta_array = [
@@ -351,15 +386,25 @@ function ajax_reset_own_links() {
 
 	$user_id = esc_attr( $_POST['user_id'] );
 
-	$default_user_own_links = [
-		'removed_default_urls' => [],
-		'added_custom_links'   => [],
-	];
+	if ( ! $user_id ) {
+		wp_send_json_error( [ 'message' => 'Ei kirjautunut.' ], 403 );
+	}
 
-	update_user_meta( $user_id, 'user_opehuone_own_links', $default_user_own_links );
+	$own_links = \User_settings::get_user_own_links( $user_id );
 
-	// Send a success response
-	wp_send_json_success( [ 'message' => 'Linkit resetoitu.' ] );
+	if ( ! is_array( $own_links ) ) {
+		$own_links = [
+			'removed_default_urls' => [],
+			'added_custom_links'   => [],
+		];
+	}
+
+	// Reset ONLY removed default links. Custom links are left untouched.
+	$own_links['removed_default_urls'] = [];
+
+	update_user_meta( $user_id, 'user_opehuone_own_links', $own_links );
+
+	wp_send_json_success( [ 'message' => 'Oletuslinkit palautettu.' ] );
 }
 
 add_action( 'wp_ajax_reset_own_links', __NAMESPACE__ . '\\ajax_reset_own_links' );
@@ -573,6 +618,41 @@ function ajax_pin_own_service() {
 
 add_action( 'wp_ajax_pin_own_service', __NAMESPACE__ . '\\ajax_pin_own_service' );
 
+/**
+ * New Ajax handler for saving user tools
+ */
+function ajax_save_own_tools() {
+    $nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+
+    if ( ! wp_verify_nonce( $nonce, 'opehuone_nonce' ) ) {
+        wp_send_json_error( [ 'message' => __( 'Käyttäjää ei pystytty tunnistamaan.' ) ], 403 );
+    }
+
+    if ( ! is_user_logged_in() ) {
+        wp_send_json_error( [ 'message' => __( 'Kirjaudu sisään.' ) ], 401 );
+    }
+
+    $raw_ids = isset( $_POST['activeToolIds'] ) ? (array) wp_unslash( $_POST['activeToolIds'] ) : [];
+
+    $user_tools_obj = new \User_tools();
+    $user_tools_obj->save_user_active_tools( $raw_ids );
+
+    ob_start();
+    \Opehuone\Utils\the_tools_row( true );
+    $active_html = ob_get_clean();
+
+    ob_start();
+    \Opehuone\Utils\the_tools_row( false );
+    $inactive_html = ob_get_clean();
+
+    wp_send_json_success( [
+        'message'       => __( 'Omat työkalut päivitetty' ),
+        'active_html'   => $active_html,
+        'inactive_html' => $inactive_html,
+    ] );
+}
+add_action( 'wp_ajax_save_own_tools', __NAMESPACE__ . '\\ajax_save_own_tools' );
+
 function ajax_update_front_page_posts() {
     $cornerlabel_ids = $_POST['cornerLabels'] ?? [];
 
@@ -616,7 +696,8 @@ function ajax_update_front_page_posts() {
         $sticky_query_args = wp_parse_args( [
             'post__in'       => $sticky_posts,
             'posts_per_page' => $max_posts, // important: cap stickies to max_posts
-            'orderby'        => 'post__in',
+            'orderby'        => 'date', // order by date to show the most recent sticky posts first
+			'order'          => 'DESC',
         ], $query_args );
 
         $sticky_query = new \WP_Query( $sticky_query_args );
@@ -738,20 +819,16 @@ add_action( 'wp_ajax_nopriv_update_front_page_training', __NAMESPACE__ . '\\ajax
 // Side-menu Ajax update for pages only
 function ajax_update_front_page_pages() {
     $cornerlabel_ids = $_POST['cornerLabels'] ?? [];
-    if (!is_array($cornerlabel_ids)) {
-        $cornerlabel_ids = explode(',', $cornerlabel_ids);
+    if ( ! is_array( $cornerlabel_ids ) ) {
+        $cornerlabel_ids = explode( ',', $cornerlabel_ids );
     }
 
-    // Get the default option (Kaikille yhteinen) and set it as one of the selected options
-    $default_cornerlabel = get_field( 'oppiaste_term_default', 'option' );
+    // Keep only valid term IDs
+    $cornerlabel_ids = array_values( array_filter( array_map( 'absint', $cornerlabel_ids ) ) );
 
-    if ( $default_cornerlabel !== false ) {
-        $cornerlabel_ids[] = (string) $default_cornerlabel;
-    }
+    $filter_not_found = empty( $cornerlabel_ids );
 
-    $filter_not_found = empty($cornerlabel_ids) || (count($cornerlabel_ids) === 1 && $cornerlabel_ids[0] === '');
-
-    $current_id = isset($_POST['currentPageId']) ? intval($_POST['currentPageId']) : 0;
+    $current_id = isset( $_POST['currentPageId'] ) ? intval( $_POST['currentPageId'] ) : 0;
     if (!$current_id || !get_post($current_id)) {
         wp_send_json_success(['output' => '<p class="error">Sivun ID puuttuu tai virheellinen.</p>']);
     }
@@ -950,3 +1027,32 @@ function ajax_load_concentration() {
 
 add_action( 'wp_ajax_load_concentration', __NAMESPACE__ . '\\ajax_load_concentration' );
 add_action( 'wp_ajax_nopriv_load_concentration', __NAMESPACE__ . '\\ajax_load_concentration' );
+
+/**
+ * Handler to save home pages sidebar box accordion states
+ */
+function opehuone_sidebar_box_accordion_states() {
+	check_ajax_referer( 'opehuone_nonce', 'nonce' );
+
+	$user_id = get_current_user_id();
+	$box_id  = isset( $_POST['box'] ) ? sanitize_key( wp_unslash( $_POST['box'] ) ) : '';
+	$open    = isset( $_POST['open'] ) && '1' === $_POST['open'];
+
+	if ( ! $user_id || ! $box_id ) {
+		wp_send_json_error( null, 400 );
+	}
+
+	$open_boxes = get_user_meta( $user_id, 'open_accordions', true );
+	$open_boxes = is_array( $open_boxes ) ? $open_boxes : [];
+
+	if ( $open ) {
+		$open_boxes[] = $box_id;
+	} else {
+		$open_boxes = array_diff( $open_boxes, [ $box_id ] );
+	}
+
+	update_user_meta( $user_id, 'open_accordions', array_values( array_unique( $open_boxes ) ) );
+
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_opehuone_sidebar_box_accordion_states', __NAMESPACE__ . '\\opehuone_sidebar_box_accordion_states' );

@@ -1,8 +1,8 @@
 <?php
-use function \Opehuone\TemplateFunctions\get_user_cornerlabels_with_added_default_value;
+use function \Opehuone\TemplateFunctions\get_user_cornerlabels;
 
 $what_to_target = isset( $args['to_target'] ) ? $args['to_target'] : 'posts';
-$cornerlabels   = get_user_cornerlabels_with_added_default_value();
+$cornerlabels   = get_user_cornerlabels();
 
 ?>
 <div class="front-page-posts-filter">

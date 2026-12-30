@@ -1,5 +1,5 @@
 <?php
-use function \Opehuone\TemplateFunctions\get_cornerlabels_without_default_value;
+use function \Opehuone\TemplateFunctions\get_all_cornerlabels;
 
 // Get the root page slug and return if it's not 'pedagogiikka'
 if ( $post->post_parent ) {
@@ -29,7 +29,7 @@ echo '<p>Suodata sisältöä koulutusasteen mukaan</p>';
 echo '<form id="front-page-filter-pages" class="front-page-posts-filter" data-target="pages">';
 echo '<div class="front-page-posts-filter__checkboxes-row">';
 
-$terms = get_cornerlabels_without_default_value();
+$terms = get_all_cornerlabels();
 
 if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
     foreach ( $terms as $term ) {

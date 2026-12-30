@@ -37,7 +37,20 @@ const notificationsWrapper = document.querySelector(
 	'.own-links__add-new-form-notifications'
 );
 const addNewForm = document.querySelector('#own-links__add-new-form');
-const customList = document.querySelector('.side-links-list');
+const customList = document.querySelector('#own-links-custom-list');
+const emptyMessage = document.querySelector('#own-links-empty');
+const defaultList = document.querySelector('#default-links-list');
+const defaultEmptyMessage = document.querySelector('#default-links-empty');
+
+// Show/hide the "empty list" messages based on list contents
+const updateEmptyState = () => {
+	if (customList && emptyMessage) {
+		emptyMessage.hidden = customList.children.length > 0;
+	}
+	if (defaultList && defaultEmptyMessage) {
+		defaultEmptyMessage.hidden = defaultList.children.length > 0;
+	}
+};
 
 const T = getTranslations('opehuone-variables');
 
@@ -125,6 +138,7 @@ const addNewCustomLink = () => {
 					});
 
 					if (!inserted) customList.appendChild(ownLinkItem(newLink));
+					updateEmptyState();
 
 					// Show success notification
 					setTimeout(() => {
@@ -162,6 +176,25 @@ const toggleModifyVisibility = () => {
 				? toggleText
 				: originalText;
 	});
+
+	// Handle empty link-lists "Muokkaa-toiminnolla" triggers: open edit mode if closed, then scroll to form
+	sideLinksBox
+		.querySelectorAll('.side-links-list__edit-trigger')
+		.forEach((trigger) => {
+			trigger.addEventListener('click', () => {
+				if (
+					!sideLinksBox.classList.contains(
+						'side-links-list-box--modification-ongoing'
+					)
+				) {
+					mainModifyButton.click();
+				}
+
+				document
+					.querySelector('#own-links-form-wrapper')
+					?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			});
+		});
 };
 
 // Shared removal logic for both link types
@@ -178,6 +211,7 @@ const setupLinkRemoval = ({ btnClass, urlAttr, nameAttr = null, action }) => {
 		const urlName = nameAttr ? target.getAttribute(nameAttr) : null;
 		const listItem = target.closest('.side-links-list__item');
 		if (listItem) listItem.remove();
+		updateEmptyState();
 
 		const bodyParams = {
 			action,
@@ -226,7 +260,9 @@ const resetAllLinks = () => {
 
 	resetButtonFinal.addEventListener('click', (e) => {
 		e.preventDefault();
-		const confirmed = confirm('Haluatko varmasti palauttaa kaikki linkit?');
+		const confirmed = confirm(
+			'Haluatko varmasti palauttaa linkit oletuksiin?'
+		);
 		if (!confirmed) return;
 
 		fetch(T.ajaxUrl, {

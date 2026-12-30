@@ -47,3 +47,5 @@ get_template_part( 'partials/components/concentration' ); ?>
         <?php the_svg( 'icons/arrow-top-right' ); ?>
     </a>
 </div>
+
+</div><!-- .sidebar-box-opener -->
